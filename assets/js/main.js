@@ -85,8 +85,13 @@
     return "assets/images/shoes/" + shoe.photo;
   }
 
+  // Ties the last two words together so a line never ends on a single word.
+  function noRunt(text) {
+    return text.replace(/\s+(\S+)\s*$/, "\u00A0$1");
+  }
+
   function specs(shoe) {
-    if (shoe.description) return shoe.description;
+    if (shoe.description) return noRunt(shoe.description);
     if (shoe.specs) return shoe.specs;
     var support = shoe.support === "stability" ? "Stability" : "Neutral";
     var cushion = DATA.words.cushion[shoe.cushion];
@@ -332,7 +337,7 @@
       var why = hasAnswers ? whyChosen(shoe, answers) : "A customer favorite. Take the questionnaire and we will explain which shoes suit you and why.";
       var whyColumn = el("div", "card-why");
       whyColumn.appendChild(makeHeart(shoe));
-      whyColumn.appendChild(el("p", "card-why-text", why + " This shoe has been automatically added to your saved items."));
+      whyColumn.appendChild(el("p", "card-why-text", noRunt(why + " This shoe has been automatically added to your saved items.")));
       card.appendChild(whyColumn);
       recHost.appendChild(card);
     });

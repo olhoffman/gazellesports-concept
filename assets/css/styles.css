@@ -102,11 +102,10 @@
   --also-top: 32px;
   --also-bottom: 18px;
   --recommendation-width: 420px;
-  --recommendation-height: 361px;
+  --recommendation-height: 340px; /* a minimum: the card grows with its text */
   --recommendation-main-width: 215px;
   --why-column-width: 205px;
   --why-text-width: 128px;
-  --why-text-height: 220px;
   --booking-top: 135px;
   --confirmation-top: 131px;
   --filter-width: 393px;
@@ -118,9 +117,8 @@
   --image-size: 200px;
   --saved-top: 48px;
   --listing-width: 297px;
-  --listing-height: 390px;
+  --listing-height: 390px; /* a minimum: the card grows with its text */
   --listing-image-height: 230px;
-  --card-specs-height: 26px;
   --stroke-hairline: 0.5px;
   --stroke-hover: 2.5px;
   --button-height: 31px;
@@ -316,12 +314,14 @@ a { color: inherit; text-decoration: none; }
 .nav-logo-text {
   display: flex;
   align-items: center;
-  width: 180px;
+  /* Only as wide as its words, so the gaps on either side of the nav sections match. */
+  width: auto;
   height: var(--spacing-40);
-  font: 900 15px/1.1 var(--font-family);
+  font: 900 15px/1.1 "Arial Black", var(--font-family);
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--text-quaternary);
+  white-space: nowrap;
+  color: var(--text-primary);
   text-decoration: none;
 }
 .nav-sections { display: flex; align-items: center; gap: var(--gap-md); flex: 0 0 auto; }
@@ -617,7 +617,7 @@ main:focus { outline: none; }
   display: flex;
   flex: 0 1 var(--recommendation-width);
   min-width: 0;
-  height: var(--recommendation-height);
+  min-height: var(--recommendation-height);
   background: var(--background-light);
   color: var(--label-secondary);
   border-radius: var(--radius-card);
@@ -630,7 +630,7 @@ main:focus { outline: none; }
   flex: 0 0 var(--recommendation-main-width);
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: flex-start; /* top-aligned so images line up when descriptions differ in length */
   gap: var(--gap-md);
   padding: var(--inset-xl) 0 var(--inset-xl) var(--inset-md);
 }
@@ -667,7 +667,7 @@ main:focus { outline: none; }
 .heart-btn[aria-pressed="true"] .icon { font-weight: 900; }
 .card-price { font: var(--type-label); letter-spacing: var(--tracking-label); color: var(--text-primary); }
 .card-brand { font: var(--type-copy); color: var(--text-secondary); }
-.card-specs { min-height: var(--card-specs-height); font: var(--type-copy); color: var(--text-secondary); }
+.card-specs { font: var(--type-copy); color: var(--text-secondary); text-wrap: pretty; }
 .card-why {
   flex: 0 1 var(--why-column-width);
   min-width: 0;
@@ -681,7 +681,7 @@ main:focus { outline: none; }
 .card-why-text {
   flex: 0 0 auto;
   width: var(--why-text-width);
-  height: var(--why-text-height);
+  text-wrap: pretty;
   font: var(--type-copy);
   color: var(--text-secondary);
 }
@@ -758,10 +758,10 @@ main:focus { outline: none; }
   position: relative;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: flex-start;
   gap: var(--gap-md);
   width: 100%;
-  height: var(--listing-height);
+  min-height: var(--listing-height);
   padding: var(--inset-xl);
   background: var(--background-light);
   color: var(--label-secondary);
