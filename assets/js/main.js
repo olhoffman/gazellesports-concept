@@ -768,6 +768,7 @@
     document.querySelector("[data-not-booked-action]").hidden = !!valid;
     if (!valid) return;
 
+    setAppt({ date: params.get("date"), time: time, shoe: params.get("shoe") || "" });
     var shortDate = (date.m + 1) + "/" + date.d + "/" + String(date.y).slice(2);
     document.querySelector("[data-appointment]").textContent = shortDate + " at " + time;
     var shoe = findShoe(params.get("shoe"));
@@ -781,8 +782,332 @@
     document.querySelector("[data-reschedule]").href = "fitting.html?" + reschedule.toString();
   }
 
+  /* ---- Smaller screens: menu drawer, search, filter bar ---- */
+  function initMobileNav() {
+    var nav = document.querySelector(".nav-bar");
+    var burger = document.querySelector("[data-mobile-menu]");
+    var drawer = document.getElementById("mobile-menu");
+    var searchToggle = document.querySelector("[data-search-toggle]");
+    if (!nav || !burger || !drawer) return;
+
+    // Build the drawer from the same sections as the desktop mega menus.
+    document.querySelectorAll(".nav-section").forEach(function (section, i) {
+      var panel = document.getElementById(section.dataset.menu);
+      if (!panel) return;
+      var item = el("div", "mm-item");
+      var trigger = el("button", "mm-trigger", section.textContent.trim());
+      trigger.type = "button";
+      trigger.setAttribute("aria-expanded", "false");
+      trigger.id = "mm-trigger-" + i;
+      trigger.appendChild(el("i", "icon fa-angle-down"));
+      trigger.lastChild.setAttribute("aria-hidden", "true");
+      var body = el("div", "mm-panel");
+      body.id = "mm-panel-" + i;
+      body.hidden = true;
+      trigger.setAttribute("aria-controls", body.id);
+      var copy = panel.querySelector("p");
+      if (copy) body.appendChild(el("p", "", copy.textContent));
+      panel.querySelectorAll(".mega-links a").forEach(function (link) { body.appendChild(link.cloneNode(true)); });
+      trigger.addEventListener("click", function () {
+        var open = trigger.getAttribute("aria-expanded") !== "true";
+        trigger.setAttribute("aria-expanded", String(open));
+        body.hidden = !open;
+      });
+      item.appendChild(trigger);
+      item.appendChild(body);
+      drawer.appendChild(item);
+    });
+
+    function setMenu(open) {
+      drawer.hidden = !open;
+      burger.setAttribute("aria-expanded", String(open));
+      burger.querySelector(".icon").className = "icon " + (open ? "fa-xmark" : "fa-bars");
+    }
+    function setSearch(open) {
+      nav.classList.toggle("is-search-open", open);
+      searchToggle.setAttribute("aria-expanded", String(open));
+      if (open) document.getElementById("site-search").focus();
+    }
+    burger.addEventListener("click", function () {
+      var open = drawer.hidden;
+      setMenu(open);
+      if (open) setSearch(false);
+    });
+    if (searchToggle) {
+      searchToggle.addEventListener("click", function () {
+        var open = !nav.classList.contains("is-search-open");
+        setSearch(open);
+        if (open) setMenu(false);
+      });
+    }
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape") { setMenu(false); if (searchToggle) setSearch(false); }
+    });
+    window.matchMedia("(min-width: 1200px)").addEventListener("change", function (e) {
+      if (e.matches) { setMenu(false); if (searchToggle) setSearch(false); }
+    });
+
+    var filterBar = document.querySelector("[data-filter-bar]");
+    if (filterBar) {
+      filterBar.addEventListener("click", function () {
+        var open = filterBar.getAttribute("aria-expanded") !== "true";
+        filterBar.setAttribute("aria-expanded", String(open));
+        filterBar.parentElement.classList.toggle("is-open", open);
+      });
+    }
+  }
+
+  /* ---- The appointment the visitor just booked (kept only in this tab's session) ---- */
+  var APPT_KEY = "gs-appointment";
+  var STORE = { name: "Gazelle Sports Grand Rapids", address: "123 Division Ave S, Grand Rapids, MI" };
+  var RESCHEDULE_TIMES = ["1:30pm", "2:30pm", "3:00pm", "3:30pm", "4:00pm", "4:30pm"];
+
+  function todayIso() { var t = DATA.today; return isoDate(t.getFullYear(), t.getMonth(), t.getDate()); }
+  function dateParts(iso) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || "");
+    return m ? { y: +m[1], m: +m[2] - 1, d: +m[3] } : null;
+  }
+  function getAppt() {
+    try {
+      var raw = JSON.parse(window.sessionStorage.getItem(APPT_KEY) || "null");
+      if (raw && dateParts(raw.date) && /^\d{1,2}:\d{2}(am|pm)$/.test(raw.time || "")) return raw;
+    } catch (e) { /* storage blocked: use the sample */ }
+    return { date: todayIso(), time: "2:00pm", shoe: "" };
+  }
+  function setAppt(appt) {
+    try { window.sessionStorage.setItem(APPT_KEY, JSON.stringify(appt)); } catch (e) { /* ignore */ }
+  }
+  function minutesOf(time) {
+    var m = /^(\d{1,2}):(\d{2})(am|pm)$/.exec(time);
+    var h = +m[1] % 12 + (m[3] === "pm" ? 12 : 0);
+    return h * 60 + +m[2];
+  }
+  function timeText(mins) {
+    var h = Math.floor(mins / 60), mm = mins % 60;
+    return ((h + 11) % 12 + 1) + ":" + pad(mm) + (h >= 12 ? "pm" : "am");
+  }
+  function weekdayDate(iso) {
+    var p = dateParts(iso);
+    return new Date(p.y, p.m, p.d).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
+  }
+  function whenText(appt) { return appt.date === todayIso() ? "today" : "on " + longDate(dateParts(appt.date)); }
+
+  function apptCard(appt, status) {
+    var card = el("div", "appt-card");
+    card.appendChild(el("p", "appt-status", status));
+    card.appendChild(el("p", "appt-time", appt.time));
+    card.appendChild(el("p", "appt-date", weekdayDate(appt.date)));
+    card.appendChild(el("hr", "appt-divider"));
+    var where = el("div", "appt-where");
+    var pin = el("i", "icon fa-location-dot");
+    pin.setAttribute("aria-hidden", "true");
+    var text = el("div");
+    text.appendChild(el("p", "appt-store", STORE.name));
+    text.appendChild(el("p", "appt-address", STORE.address));
+    where.appendChild(pin);
+    where.appendChild(text);
+    card.appendChild(where);
+    return card;
+  }
+  function bringList(appt) {
+    var card = el("div", "bring-card");
+    card.appendChild(el("h2", "", "Make sure to bring the following to your appointment:"));
+    var ol = el("ol");
+    var shoe = findShoe(appt.shoe);
+    ol.appendChild(el("li", "", "The pair of shoes you want fitted" + (shoe ? " (" + shoe.brand + " " + shoe.name + ")" : "")));
+    ol.appendChild(el("li", "", "A pair of socks you normally run in or plan to run in"));
+    ol.appendChild(el("li", "", "Any insoles or orthotics you currently use"));
+    card.appendChild(ol);
+    return card;
+  }
+  function linkBtn(cls, text, href) {
+    var a = el("a", cls, text);
+    a.href = href;
+    return a;
+  }
+  function routeMap() {
+    var wrap = el("div", "route-map");
+    wrap.setAttribute("role", "img");
+    wrap.setAttribute("aria-label", "Illustration of a route from your location to the store");
+    wrap.innerHTML = '<svg viewBox="0 0 338 240" aria-hidden="true" focusable="false">' +
+      '<rect width="338" height="240" fill="#f2f2f2"/>' +
+      '<path d="M0 60 H338 M0 150 H338 M70 0 V240 M200 0 V240 M290 0 V240" stroke="#ffffff" stroke-width="14" fill="none"/>' +
+      '<path d="M36 206 C36 150 70 150 70 104 S200 104 200 60 S290 60 290 34" stroke="#000" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<circle cx="36" cy="206" r="8" fill="#fff" stroke="#000" stroke-width="4"/>' +
+      '<circle cx="290" cy="34" r="10" fill="#000"/></svg>';
+    return wrap;
+  }
+
+  function initMobilePages() {
+    var page = document.querySelector("[data-mobile-page]");
+    if (!page) return;
+    var kind = page.dataset.mobilePage;
+    var appt = getAppt();
+    var isToday = appt.date === todayIso();
+    var title = el("h1", "", "");
+    var sub = null;
+    var body = el("div", "screen-body");
+    var status = isToday ? "TODAY" : "UPCOMING";
+
+    if (kind === "details") {
+      title.textContent = isToday ? "Your fitting is today" : "Your fitting is coming up";
+      body.appendChild(apptCard(appt, status));
+      body.appendChild(linkBtn("btn-primary", "Get directions", "directions.html"));
+      body.appendChild(linkBtn("btn-secondary", "Reschedule", "reschedule.html"));
+      body.appendChild(bringList(appt));
+      body.appendChild(linkBtn("btn-secondary", "Keep browsing shoes", "results.html"));
+    } else if (kind === "directions") {
+      title.textContent = "Head to your fitting";
+      body.appendChild(routeMap());
+      var card = el("div", "appt-card");
+      [["Drive time", "42 min drive"], ["Distance", "27 miles"], ["Arrive by", timeText(minutesOf(appt.time) - 15)]].forEach(function (row, i) {
+        if (i) card.appendChild(el("hr", "appt-divider"));
+        card.appendChild(el("p", "appt-status", row[0].toUpperCase()));
+        card.appendChild(el("p", "appt-time", row[1]));
+      });
+      body.appendChild(card);
+      var note = el("p", "demo-note", "");
+      note.setAttribute("role", "status");
+      var maps = el("button", "btn-primary", "Open in Maps");
+      maps.type = "button";
+      maps.addEventListener("click", function () { note.textContent = "Demo only: this prototype does not open a maps app."; });
+      body.appendChild(maps);
+      body.appendChild(note);
+      body.appendChild(linkBtn("btn-secondary", "Back to my fitting", "fitting-details.html"));
+    } else if (kind === "reschedule") {
+      var chosenDate = dateParts(params.get("date")) ? params.get("date") : appt.date;
+      title.textContent = "Reschedule your fitting";
+      sub = el("p", "", "Your fitting is currently " + whenText(appt) + " at " + appt.time + ".");
+      var form = el("div", "appt-card");
+      form.appendChild(el("p", "appt-status", "NEW DATE"));
+      var dateBtn = linkBtn("btn-secondary date-field", weekdayDate(chosenDate), "pick-date.html?date=" + chosenDate);
+      var cal = el("i", "icon fa-calendar");
+      cal.setAttribute("aria-hidden", "true");
+      dateBtn.appendChild(cal);
+      form.appendChild(dateBtn);
+      form.appendChild(el("p", "appt-status", chosenDate === todayIso() ? "CHOOSE A NEW TIME TODAY" : "CHOOSE A NEW TIME"));
+      var group = el("div", "time-group");
+      var chosenTime = "";
+      var confirm = el("button", "btn-primary", "Confirm new time");
+      confirm.type = "button";
+      confirm.disabled = true;
+      RESCHEDULE_TIMES.forEach(function (t) {
+        var b = el("button", "btn-primary btn-time is-unselected", t);
+        b.type = "button";
+        b.setAttribute("aria-pressed", "false");
+        b.disabled = chosenDate === appt.date && t === appt.time;
+        b.addEventListener("click", function () {
+          chosenTime = t;
+          group.querySelectorAll("button").forEach(function (o) {
+            var on = o === b;
+            o.classList.toggle("is-unselected", !on);
+            o.setAttribute("aria-pressed", String(on));
+          });
+          confirm.disabled = false;
+        });
+        group.appendChild(b);
+      });
+      form.appendChild(group);
+      body.appendChild(form);
+      confirm.addEventListener("click", function () {
+        if (!chosenTime) return;
+        setAppt({ date: chosenDate, time: chosenTime, shoe: appt.shoe || "" });
+        window.location.href = "fitting-updated.html";
+      });
+      body.appendChild(confirm);
+      body.appendChild(linkBtn("btn-secondary", "Keep my " + appt.time + " fitting", "fitting-details.html"));
+    } else if (kind === "updated") {
+      title.textContent = "You’re all set!";
+      sub = el("p", "", "Your fitting has been moved to " + appt.time + " " + whenText(appt) + ".");
+      body.appendChild(apptCard(appt, (isToday ? "TODAY" : "UPCOMING") + " · TIME UPDATED"));
+      body.appendChild(linkBtn("btn-primary", "Get directions", "directions.html"));
+      body.appendChild(bringList(appt));
+      body.appendChild(linkBtn("btn-secondary", "Keep browsing shoes", "results.html"));
+    } else if (kind === "pick-date") {
+      initPickDate(page, appt);
+      return;
+    }
+    page.appendChild(title);
+    if (sub) page.appendChild(sub);
+    page.appendChild(body);
+  }
+
+  function initPickDate(page, appt) {
+    var start = dateParts(params.get("date")) || dateParts(appt.date);
+    var selected = start;
+    var view = { y: start.y, m: start.m };
+    if (!monthInfo(view.y, view.m)) view = { y: DATA.months[0].year, m: DATA.months[0].month };
+    page.appendChild(el("h1", "", "Pick a new date"));
+    var head = el("div", "pick-head");
+    var prev = el("button", "nav-icon");
+    var next = el("button", "nav-icon");
+    var label = el("h2", "pick-month");
+    label.setAttribute("aria-live", "polite");
+    [[prev, "fa-angle-left", "Previous month"], [next, "fa-angle-right", "Next month"]].forEach(function (x) {
+      x[0].type = "button";
+      x[0].setAttribute("aria-label", x[2]);
+      var i = el("i", "icon " + x[1]);
+      i.setAttribute("aria-hidden", "true");
+      x[0].appendChild(i);
+    });
+    head.appendChild(prev); head.appendChild(label); head.appendChild(next);
+    page.appendChild(head);
+    var cal = el("section", "calendar");
+    cal.setAttribute("aria-label", "Choose a new date");
+    var week = el("div", "calendar-week");
+    week.setAttribute("aria-hidden", "true");
+    ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"].forEach(function (d) { week.appendChild(el("span", "", d)); });
+    var days = el("div", "calendar-days");
+    cal.appendChild(week); cal.appendChild(days);
+    page.appendChild(cal);
+
+    function render() {
+      label.textContent = MONTH_NAMES[view.m] + " " + view.y;
+      days.textContent = "";
+      var firstDay = new Date(view.y, view.m, 1).getDay();
+      var total = new Date(view.y, view.m + 1, 0).getDate();
+      cal.classList.toggle("is-six-rows", Math.ceil((firstDay + total) / 7) > 5);
+      for (var b = 0; b < firstDay; b++) days.appendChild(el("span"));
+      for (var d = 1; d <= total; d++) {
+        var sq = el("button", "calendar-square", String(d));
+        sq.type = "button";
+        var on = selected && selected.y === view.y && selected.m === view.m && selected.d === d;
+        sq.setAttribute("aria-pressed", String(!!on));
+        sq.disabled = isUnavailable(view.y, view.m, d);
+        sq.dataset.day = d;
+        days.appendChild(sq);
+      }
+      var idx = DATA.months.map(function (x) { return x.year * 12 + x.month; }).indexOf(view.y * 12 + view.m);
+      prev.disabled = idx <= 0;
+      next.disabled = idx >= DATA.months.length - 1;
+    }
+    function step(delta) {
+      var n = new Date(view.y, view.m + delta, 1);
+      if (monthInfo(n.getFullYear(), n.getMonth())) { view = { y: n.getFullYear(), m: n.getMonth() }; render(); }
+    }
+    prev.addEventListener("click", function () { step(-1); });
+    next.addEventListener("click", function () { step(1); });
+    days.addEventListener("click", function (event) {
+      var sq = event.target.closest(".calendar-square");
+      if (!sq || sq.disabled) return;
+      selected = { y: view.y, m: view.m, d: +sq.dataset.day };
+      render();
+      use.disabled = false;
+    });
+    var use = el("button", "btn-primary", "Use this date");
+    use.type = "button";
+    use.addEventListener("click", function () {
+      window.location.href = "reschedule.html?date=" + isoDate(selected.y, selected.m, selected.d);
+    });
+    page.appendChild(use);
+    page.appendChild(linkBtn("btn-secondary", "Back to reschedule", "reschedule.html"));
+    render();
+  }
+
   initHeader();
   initMenus();
+  initMobileNav();
+  initMobilePages();
   initInputs();
   initQuestion();
   initResults();

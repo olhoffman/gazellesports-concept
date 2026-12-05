@@ -132,7 +132,7 @@
 html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
-  min-width: 1024px;
+  min-width: 320px;
   background: var(--background-primary);
   color: var(--text-primary);
   font: var(--type-copy);
@@ -686,7 +686,8 @@ main:focus { outline: none; }
 .card-why .heart-btn { align-self: flex-end; }
 .card-why-text {
   flex: 0 0 auto;
-  width: var(--why-text-width);
+  width: 100%;
+  max-width: var(--why-text-width);
   text-wrap: pretty;
   font: var(--type-copy);
   color: var(--text-secondary);
@@ -1033,10 +1034,334 @@ main:focus { outline: none; }
   *, *::before, *::after { transition-duration: 0.01ms !important; }
 }
 
-/* Narrow screens: keep the one-line disclaimer inside the header bar */
-@media (max-width: 760px) {
-  .header-spacer { display: none; }
-  .header-message { font-size: 9px; text-align: center; line-height: 1.15; }
-  .header-stores { flex-basis: auto; font-size: 0; gap: 0; }
-  .header-stores .icon { margin: 0; font-size: 12px; }
+/* =========================================================================
+   Responsive layouts
+   Desktop: 1200px and up (designed at 1440px), the layout above.
+   Tablet: 768px to 1199px (designed at 768px).
+   Mobile: up to 767px (designed at 390px), using the Mobile values in DESIGN.md.
+   ========================================================================= */
+
+/* Icons added for the smaller layouts */
+.fa-bars::before { content: "\f0c9"; }
+.fa-sliders::before { content: "\f1de"; }
+.fa-angle-left::before { content: "\f104"; }
+.fa-angle-right::before { content: "\f105"; }
+.fa-calendar::before { content: "\f133"; }
+.fa-circle-check::before { content: "\f058"; }
+.fa-xmark::before { content: "\f00d"; }
+
+/* Pieces that only exist on smaller screens stay hidden on desktop */
+.nav-menu-btn, .nav-search-toggle, .mobile-menu, .toolbar, .filter-bar, .only-mobile { display: none; }
+.filter-panel { display: contents; }
+:root { --content-margin: var(--page-margin); --toolbar-height: 0px; }
+
+/* Tablet and mobile: the section labels move behind the menu button -------- */
+@media (max-width: 1199px) {
+  .nav-menu-btn, .nav-search-toggle { display: flex; }
+  .nav-sections { display: none; }
+  .nav-bar { justify-content: flex-start; gap: 12px; }
+  .nav-logo { margin-right: auto; }
+  .nav-icons { gap: 12px; }
+  .nav-menu-btn, .nav-search-toggle, .nav-icons .nav-icon { border: 0; }
+
+  /* Search opens as a bar under the navigation bar */
+  .nav-search {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    display: none;
+    flex: none;
+    padding: var(--inset-lg) var(--page-margin);
+    background: var(--background-light);
+    border-top: 1px solid var(--stroke-secondary);
+    border-bottom: 1px solid var(--stroke-secondary);
+  }
+  .nav-bar.is-search-open .nav-search { display: block; }
+  .nav-search button { right: var(--page-margin); }
+
+  /* Menu drawer, built from the mega menus by main.js */
+  .mobile-menu:not([hidden]) {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    display: block;
+    max-height: calc(100vh - var(--top-height) - var(--toolbar-height));
+    overflow-y: auto;
+    padding: var(--inset-sm) var(--content-margin) var(--inset-xl);
+    background: var(--background-light);
+    border-top: 1px solid var(--stroke-secondary);
+    border-bottom: 1px solid var(--stroke-secondary);
+  }
+  .mm-item { border-bottom: 1px solid var(--stroke-secondary); }
+  .mm-trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 45px;
+    padding: var(--inset-sm) 0;
+    font: var(--type-heading);
+    color: var(--text-primary);
+    text-align: left;
+  }
+  .mm-trigger .icon { font-size: var(--spacing-15); transition: transform var(--transition); }
+  .mm-trigger[aria-expanded="true"] .icon { transform: rotate(180deg); }
+  .mm-panel { display: flex; flex-direction: column; gap: var(--gap-md); padding: 0 0 var(--inset-lg); }
+  .mm-panel p { font: var(--type-copy); color: var(--text-secondary); }
+  .mm-panel .btn-secondary { width: 100%; height: 45px; border: 1px solid var(--stroke-secondary); justify-content: center; }
+
+  .mega-menu { grid-template-columns: minmax(0, 1fr); gap: var(--gap-xl); padding: var(--inset-xl) var(--page-margin); }
+  .mega-links { width: 100%; }
+  .mega-links .btn-secondary { width: 100%; height: 45px; justify-content: center; }
+
+  /* Filters: a bar above the cards that opens the filter groups */
+  .shop { grid-template-columns: minmax(0, 1fr); }
+  .listing-area { display: contents; }
+  .also-like { order: 1; padding: var(--spacing-30, 30px) var(--content-margin) var(--inset-lg); text-align: left; }
+  .filters { order: 2; gap: 0; padding: 0 var(--content-margin) var(--inset-lg); border-right: 0; }
+  .listing-grid { order: 3; padding: 0 var(--content-margin) var(--spacing-section); }
+  .listing-empty { order: 4; padding: 0 var(--content-margin) var(--spacing-section); }
+  .filter-title { display: none; }
+  .filter-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 45px;
+    padding: var(--inset-xs) var(--inset-lg);
+    font: var(--type-heading);
+    color: var(--text-primary);
+    text-align: left;
+    background: var(--background-light);
+    border-radius: var(--radius-button);
+  }
+  .filter-panel { display: none; }
+  .filters.is-open .filter-panel { display: flex; flex-direction: column; gap: var(--gap-xl); padding-top: var(--inset-md); }
+  .listing-card { min-height: 0; }
+  .saved-head { padding: var(--spacing-30, 30px) var(--content-margin) 0; }
+  .saved-head h1 { height: auto; }
+  [data-saved-page] .listing-area { padding-top: 0; }
+
+  /* Booking: form first, calendar below */
+  .booking { flex-direction: column; align-items: center; padding-left: var(--content-margin); padding-right: var(--content-margin); }
+  .booking-form-column { flex: none; }
+  .calendar { flex: none; }
 }
+
+/* Tablet ---------------------------------------------------------------- */
+@media (min-width: 768px) and (max-width: 1199px) {
+  :root { --page-margin: 40px; --content-margin: 40px; }
+
+  .recommendations {
+    justify-content: flex-start;
+    gap: var(--gap-lg);
+    padding: var(--inset-sm) var(--content-margin) var(--inset-lg);
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scroll-padding-left: var(--content-margin);
+  }
+  .recommendation-card { flex: 0 0 var(--recommendation-width); scroll-snap-align: start; }
+  .results-head { padding-left: var(--content-margin); padding-right: var(--content-margin); }
+  .listing-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap-xl); }
+  .results-links { padding-left: var(--content-margin); padding-right: var(--content-margin); }
+
+  /* Answer squares wrap so they stay 200px wide */
+  .question { padding-left: var(--content-margin); padding-right: var(--content-margin); }
+  .selection-row { flex-wrap: wrap; max-width: 645px; margin: 0 auto; }
+  .selection-row:has(> :nth-child(4):last-child) { max-width: 430px; }
+  .selection-square { flex: 0 0 var(--image-size); }
+
+  .confirmation { padding-left: var(--content-margin); padding-right: var(--content-margin); }
+}
+
+/* Mobile ---------------------------------------------------------------- */
+@media (max-width: 767px) {
+  :root {
+    --header-height: 45px;
+    --nav-height: 85px;
+    --page-margin: 15px;
+    --content-margin: 32px;
+    --toolbar-height: 85px;
+    --question-top: 50px;
+    --question-gap: 30px;
+    --button-height: 45px;
+    --button-min-width: 0px;
+    --type-display: 900 25px/normal "Arial Black", var(--font-family);
+    --type-heading-lg: 700 25px/normal var(--font-family);
+    --type-heading-sm: 700 15px/normal var(--font-family);
+    --type-subheading-lg: 700 15px/normal var(--font-family);
+    --type-label-lg: 400 15px/normal var(--font-family);
+    --type-copy-lg: 400 15px/normal var(--font-family);
+  }
+  body { padding-bottom: var(--toolbar-height); }
+  .only-mobile { display: block; }
+  .hide-mobile { display: none !important; }
+
+  /* Header bar: the notice, then Our Stores, both centered */
+  .header-bar { flex-direction: column; justify-content: center; gap: 0; }
+  .header-spacer { display: none; }
+  .header-messages { flex: none; width: 100%; height: auto; }
+  .header-message { position: static; opacity: 1; visibility: visible; font: var(--type-copy); text-align: center; }
+  .header-message:not(.is-active) { display: none; }
+  .header-stores { flex: none; justify-content: center; gap: var(--gap-sm); height: 20px; }
+
+  /* Navigation bar: menu, logo, search, bag */
+  .nav-icons .nav-icon[href] { display: none; }
+  .nav-icon, .nav-menu-btn, .nav-search-toggle { width: 45px; height: 45px; flex: 0 0 45px; }
+  .nav-logo { flex: 1 1 auto; justify-content: center; width: auto; margin: 0; }
+  .nav-search input { height: 45px; }
+
+  /* Bottom toolbar */
+  .toolbar {
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: 20;
+    display: flex;
+    gap: var(--gap-md);
+    height: var(--toolbar-height);
+    padding: var(--inset-lg) var(--page-margin);
+    background: var(--background-light);
+  }
+  .toolbar a {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--gap-sm);
+    height: 45px;
+    font: var(--type-label);
+    letter-spacing: var(--tracking-label);
+    color: var(--label-secondary);
+    background: var(--background-primary);
+    border-radius: var(--radius-button);
+  }
+  .toolbar .icon { font-size: var(--spacing-15); }
+  .toolbar a:active, .toolbar a[aria-current="page"] { background: var(--background-tertiary); }
+
+  /* No hover on a touch screen: taps use a pressed state */
+  .btn-primary:hover { background: var(--background-secondary); color: var(--label-primary); }
+  .btn-primary:active { background: var(--background-quaternary); }
+  .btn-primary.is-unselected:hover { background: var(--background-tertiary); color: var(--background-secondary); }
+  .btn-primary.is-unselected:active { background: var(--background-quaternary); color: var(--label-primary); }
+  .btn-secondary:hover { background: var(--background-light); }
+  .btn-secondary:active { background: var(--background-tertiary); }
+  .nav-icon:hover { background: var(--background-primary); }
+  .nav-icon:active { background: var(--background-tertiary); }
+  .selection-square:hover .selection-face { box-shadow: var(--shadow-selection); }
+  .selection-square:active .selection-face { background: var(--background-tertiary); }
+  .recommendation-card:hover, .listing-card:hover { box-shadow: none; }
+  .recommendation-card:active { box-shadow: var(--shadow-card-hover); }
+  .calendar-square:hover { color: var(--label-secondary); box-shadow: none; }
+  .calendar-square:active { background: var(--background-tertiary); }
+  .filter-toggle:hover, .filter-bar:hover { background: var(--background-light); }
+  .filter-toggle:active, .filter-bar:active { background: var(--background-tertiary); }
+
+  /* Questionnaire */
+  .question { padding: calc(var(--top-height) + var(--question-top)) var(--content-margin) var(--spacing-section); }
+  .question h1.type-heading { font: var(--type-heading-lg); }
+  .question legend { font: var(--type-subheading-lg); }
+  .question-tip { font: var(--type-copy-lg); }
+  .progress-bar { width: 100%; }
+  .progress-step { flex: 1 1 0; width: auto; min-width: 0; }
+  .selection-row { display: grid; grid-template-columns: repeat(2, minmax(0, 150px)); justify-content: center; gap: var(--gap-lg) 26px; }
+  .selection-square { flex: none; width: 100%; max-width: 150px; }
+  .question-actions { width: 100%; align-items: stretch; gap: var(--gap-lg); }
+  .question-actions .btn-primary, .question-actions .btn-secondary { width: 100%; height: 45px; }
+
+  /* Results: recommendations scroll sideways, one stacked card at a time */
+  .results-head { padding: 29px var(--content-margin) var(--inset-sm); }
+  .results-head h1, .saved-head h1 { height: auto; }
+  .recommendations {
+    justify-content: flex-start;
+    gap: 25px;
+    padding: var(--inset-sm) 25px var(--inset-lg);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-left: 25px;
+  }
+  .recommendation-card { flex: 0 0 314px; flex-direction: column; min-height: 0; scroll-snap-align: start; }
+  .card-main { flex: 0 0 auto; gap: var(--gap-lg); padding: var(--inset-md) var(--inset-md) 0; }
+  .card-main > :not(.card-image) { padding: 0 var(--inset-md); }
+  .recommendation-card .card-image { width: 284px; height: 278px; flex: 0 0 278px; object-fit: contain; }
+  .recommendation-card .card-brand { font: var(--type-copy-lg); padding-right: 60px; }
+  .recommendation-card .card-title { font: var(--type-heading-lg); white-space: normal; }
+  .recommendation-card .card-price { font: var(--type-label-lg); letter-spacing: 3px; }
+  .recommendation-card .card-specs { font: var(--type-copy-lg); }
+  .card-why { display: contents; }
+  .card-why .heart-btn { position: absolute; top: 295px; right: 30px; }
+  .card-why-text { width: 100%; max-width: none; padding: var(--inset-lg) var(--inset-xl) var(--inset-xl); font: var(--type-copy-lg); }
+  .heart-btn { width: 45px; height: 45px; font-size: 25px; }
+
+  .results-links { flex-direction: column; padding: var(--inset-sm) var(--content-margin) var(--spacing-section); gap: var(--gap-lg); }
+  .results-links .btn-primary { width: 100%; height: 45px; }
+
+  .also-like { font: var(--type-heading-lg); }
+  .listing-grid { grid-template-columns: minmax(0, 1fr); gap: var(--gap-xl); }
+  .listing-card .card-title { font: var(--type-heading-lg); white-space: normal; }
+  .listing-card .card-title-row { min-height: 45px; }
+  .filter-options .btn-secondary { height: 45px; }
+  .filter-options.is-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .filter-toggle { min-height: 45px; }
+
+  /* Booking: one white card, everything stacked */
+  .booking { align-items: stretch; gap: var(--gap-xl); padding: calc(var(--top-height) + 30px) var(--content-margin) var(--spacing-section); }
+  .booking-form-column { min-width: 0; padding: var(--inset-xl); background: var(--background-light); border-radius: var(--radius-card); gap: var(--gap-xl); }
+  .booking-titles h1 { height: auto; }
+  .booking-titles p { height: auto; max-width: none; font: var(--type-heading-sm); }
+  .booking-titles .booking-demo { font: var(--type-subheading); }
+  .booking-shoe { position: static; margin-top: var(--gap-md); }
+  .booking-form { width: 100%; grid-template-columns: minmax(0, 1fr); grid-template-rows: none; row-gap: var(--gap-lg); }
+  .booking-form > div:empty { display: none; }
+  .booking-date, .booking-submit { height: 45px; }
+  .time-group { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap-sm); }
+  .time-group .btn-time { width: 100%; height: 45px; }
+  .field-half .input-field { width: 100%; }
+  .input-field { height: 45px; }
+  .field-label { display: block; margin-bottom: var(--gap-sm); }
+  .field:has(.field-error:not([hidden])) { margin-bottom: 14px; }
+  .calendar { width: 100%; min-width: 0; height: auto; padding: 10px 3px 3px; }
+  .calendar-head { flex: none; height: 45px; padding: 0 var(--inset-sm); }
+  .calendar-week { height: 30px; column-gap: 1px; }
+  .calendar-days { flex: none; grid-template-rows: repeat(5, 45px); gap: 1px; }
+  .calendar.is-six-rows { height: auto; }
+  .calendar.is-six-rows .calendar-days { flex: none; grid-template-rows: repeat(6, 45px); }
+  .calendar-square { min-height: 45px; padding: 0; }
+
+  /* Confirmation */
+  .confirmation { align-items: stretch; gap: var(--gap-xl); padding: calc(var(--top-height) + 30px) var(--content-margin) var(--spacing-section); text-align: left; }
+  .confirmation-head h1 { font: var(--type-display); }
+  .confirmation-head p { margin-top: var(--gap-lg); font: var(--type-heading); }
+}
+
+/* Phone-only screens: fitting details, directions, reschedule, updated, pick a date */
+.screen { display: flex; flex-direction: column; gap: var(--gap-xl); padding: calc(var(--top-height) + 30px) var(--content-margin) var(--spacing-section); }
+.screen h1 { font: var(--type-display); color: var(--text-primary); }
+.screen > p { font: var(--type-heading-sm); color: var(--text-primary); }
+.screen-body { display: flex; flex-direction: column; gap: var(--gap-xl); }
+.screen .btn-primary, .screen .btn-secondary { width: 100%; height: 45px; justify-content: center; }
+.screen .btn-primary:disabled { opacity: 1; }
+.appt-card { display: flex; flex-direction: column; gap: var(--gap-lg); padding: 25px; background: var(--background-light); border: 1px solid var(--stroke-secondary); border-radius: var(--radius-card); }
+.appt-status { font: var(--type-label-lg); letter-spacing: 3px; color: var(--text-secondary); }
+.appt-time { font: var(--type-heading-lg); color: var(--text-primary); }
+.appt-date, .appt-address { font: var(--type-copy-lg); color: var(--text-secondary); }
+.appt-store { font: var(--type-heading-sm); color: var(--text-primary); }
+.appt-divider { width: 100%; border: 0; border-top: 1px solid var(--stroke-secondary); }
+.appt-where { display: flex; gap: var(--gap-md); align-items: flex-start; }
+.appt-where .icon { font-size: 20px; color: var(--text-primary); }
+.route-map { overflow: hidden; border: 1px solid var(--stroke-secondary); border-radius: var(--radius-card); }
+.route-map svg { display: block; width: 100%; height: auto; }
+.demo-note { min-height: 0; font: var(--type-subheading); color: var(--text-primary); }
+.demo-note:empty { display: none; }
+.date-field { justify-content: space-between !important; padding: 0 var(--inset-lg); }
+.screen .time-group { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap-sm); }
+.screen .time-group .btn-time { width: 100%; height: 45px; }
+.screen .btn-time:disabled { opacity: .4; }
+.pick-head { display: flex; align-items: center; justify-content: space-between; }
+.pick-month { font: var(--type-heading); color: var(--text-primary); }
+@media (min-width: 768px) { .screen { display: none; } }
+.screen .btn-primary:disabled:not(.btn-time) { background: var(--background-tertiary); color: var(--text-secondary); }
+.date-field { border: 1px solid var(--stroke-secondary); }
