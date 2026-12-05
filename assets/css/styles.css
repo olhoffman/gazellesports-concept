@@ -74,7 +74,7 @@
   /* Type */
   --font-family: Arial, Helvetica, "Liberation Sans", sans-serif;
   --font-icon: "Font Awesome 6 Free";
-  --type-display: 900 30px/normal var(--font-family);
+  --type-display: 900 30px/normal "Arial Black", var(--font-family); /* Figma: Page_Title 1 */
   --type-heading: 700 20px/normal var(--font-family);
   --type-subheading: 700 10px/normal var(--font-family);
   --type-navlabel: 700 15px/normal var(--font-family);
@@ -424,6 +424,11 @@ a { color: inherit; text-decoration: none; }
 }
 .mega-menu p { margin-top: var(--gap-md); font: var(--type-copy); color: var(--text-secondary); }
 .mega-links { display: flex; flex-direction: column; align-items: flex-start; gap: var(--gap-md); padding-top: var(--spacing-5); }
+/* The buttons sit on a white panel, so they get the same soft purple outline as the search field. */
+.mega-links .btn-secondary { border: 1px solid var(--stroke-secondary); }
+.mega-links .btn-secondary:hover { border-color: var(--background-tertiary); }
+/* Brand buttons: no more than three in a row. */
+.mega-links-brands { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; }
 
 /* Primary button -------------------------------------------------------- */
 .btn-primary {
