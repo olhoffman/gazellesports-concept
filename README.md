@@ -7,7 +7,7 @@ A clickable HTML/CSS/JavaScript prototype of a shoe-finder questionnaire, result
 - Gazelle Sports did not make, review or endorse this site.
 - All shoe names, brands, prices, sizes, store stock and appointment times are **sample data**, not real inventory.
 - Shoes are original drawings (SVG). No photographs or logos from Gazelle Sports or any shoe brand are used.
-- The booking page collects no personal information, and nothing on the site is sent to any server. Questionnaire answers only travel between pages in the page address.
+- The booking page collects no personal information, and nothing on the site is sent to any server. Questionnaire answers only travel between pages in the page address, and shoes you save stay in your own browser on your own device.
 - Pages carry a `noindex` tag so search engines are asked not to list them.
 
 ## Run it

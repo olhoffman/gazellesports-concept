@@ -37,6 +37,7 @@
       <div class="nav-icons">
         <a class="nav-icon" href="fitting.html" aria-label="Book or change a fitting"><i class="icon fa-user" aria-hidden="true"></i></a>
         <button type="button" class="nav-icon" data-menu="menu-bag" aria-expanded="false" aria-controls="menu-bag" aria-label="Your bag"><i class="icon fa-bag-shopping" aria-hidden="true"></i></button>
+        <a class="nav-icon" href="saved.html" aria-label="Saved items"><i class="icon fa-heart" aria-hidden="true"></i></a>
       </div>
       <div class="mega-menu" id="menu-shoes" hidden>
         <div>
@@ -124,14 +125,16 @@
     <h1 class="type-heading">Shoe-Finder Questionnaire</h1>
     <div class="progress-bar" role="progressbar" aria-label="Questionnaire progress" aria-valuemin="1" aria-valuemax="5" aria-valuenow="3" aria-valuetext="Question 3 of 5"><span class="progress-step is-done"></span><span class="progress-step is-done"></span><span class="progress-step is-done"></span><span class="progress-step"></span><span class="progress-step"></span></div>
     <form action="questionnaire-4.html" method="get" data-question="gait">
-      <fieldset>
+      <fieldset aria-describedby="gait-tip">
         <legend>How does your foot move when you step?</legend>
+        <p class="question-tip" id="gait-tip">Tip: Look at the bottom of an old pair of running shoes. Where are they most worn? (inside edge, outside edge, or evenly?)</p>
         <div class="selection-row">
             <label class="selection-square">
               <input type="radio" name="gait" value="inward" required>
               <span class="selection-face">
                 <span class="selection-icon"><i class="icon fa-angles-left" aria-hidden="true"></i></span>
                 <span class="selection-label">Rolls Inward</span>
+                <span class="selection-desc">Your ankles collapse toward each other, or the inside edge of your shoes wears out first.</span>
               </span>
             </label>
             <label class="selection-square">
@@ -139,6 +142,7 @@
               <span class="selection-face">
                 <span class="selection-icon"><i class="icon fa-arrow-up" aria-hidden="true"></i></span>
                 <span class="selection-label">Stays Straight</span>
+                <span class="selection-desc">Your ankles stay level and your shoes wear evenly.</span>
               </span>
             </label>
             <label class="selection-square">
@@ -146,6 +150,15 @@
               <span class="selection-face">
                 <span class="selection-icon"><i class="icon fa-angles-right" aria-hidden="true"></i></span>
                 <span class="selection-label">Rolls Outward</span>
+                <span class="selection-desc">The outside edge of your shoes wears out first.</span>
+              </span>
+            </label>
+            <label class="selection-square">
+              <input type="radio" name="gait" value="unsure" required>
+              <span class="selection-face">
+                <span class="selection-icon"><i class="icon fa-circle-question" aria-hidden="true"></i></span>
+                <span class="selection-label">I'm Not Sure</span>
+                <span class="selection-desc">No problem. An in-store fitting can help figure it out.</span>
               </span>
             </label>
         </div>

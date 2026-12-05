@@ -1,7 +1,8 @@
 /* Gazelle Sports: plain JavaScript, no libraries.
    Answers and booking details travel between pages in the URL, so the site
    runs from a double-clicked file with no server. The prototype collects no
-   personal information and sends no data anywhere. */
+   personal information and sends no data anywhere. Saved shoes stay in the
+   visitor's own browser (localStorage). */
 (function () {
   "use strict";
 
@@ -33,8 +34,55 @@
     return DATA.shoes.filter(function (s) { return s.id === id; })[0] || null;
   }
 
-  function shoeImage(shoe, color) {
-    return "assets/images/shoes/shoe-" + shoe.shape + "-" + (color || shoe.color) + ".svg";
+  /* Saved items: shoe ids, newest first, kept in this browser. If the browser
+     blocks storage, they last until the page is closed. */
+  var memorySaved = [];
+  var storageOk = true;
+  function getSaved() {
+    if (storageOk) {
+      try {
+        var raw = window.localStorage.getItem("gs-saved");
+        return (raw ? JSON.parse(raw) : []).filter(function (id) { return !!findShoe(id); });
+      } catch (e) { storageOk = false; }
+    }
+    return memorySaved.slice();
+  }
+  function setSaved(list) {
+    memorySaved = list.slice();
+    if (storageOk) {
+      try { window.localStorage.setItem("gs-saved", JSON.stringify(list)); } catch (e) { storageOk = false; }
+    }
+  }
+  function isSaved(id) { return getSaved().indexOf(id) > -1; }
+  // Returns true when the shoe is saved after the click.
+  function toggleSaved(id) {
+    var list = getSaved();
+    var at = list.indexOf(id);
+    if (at > -1) list.splice(at, 1);
+    else list.unshift(id);
+    setSaved(list);
+    return at === -1;
+  }
+
+  // The heart on a card. Pressed means the shoe is on the Saved Items page.
+  function makeHeart(shoe, onToggle) {
+    var button = el("button", "heart-btn");
+    button.type = "button";
+    button.setAttribute("aria-label", "Save " + shoe.brand + " " + shoe.name + " to saved items");
+    button.setAttribute("aria-pressed", String(isSaved(shoe.id)));
+    var icon = el("i", "icon fa-heart");
+    icon.setAttribute("aria-hidden", "true");
+    button.appendChild(icon);
+    button.addEventListener("click", function () {
+      var nowSaved = toggleSaved(shoe.id);
+      button.setAttribute("aria-pressed", String(nowSaved));
+      if (onToggle) onToggle(shoe, nowSaved, button);
+    });
+    return button;
+  }
+
+  function shoeImage(shoe) {
+    return "assets/images/shoes/" + shoe.photo;
   }
 
   function specs(shoe) {
@@ -180,6 +228,8 @@
       score += Math.max(0, 3 - distance);
     }
     if (a.toe && shoe.toe.indexOf(a.toe) > -1) score += 2;
+    // A drawing's color is fixed, so color only favors shoes drawn in that color.
+    if (a.color && shoe.color === a.color) score += 2;
     return score;
   }
 
@@ -189,10 +239,12 @@
     if (a.run && shoe.run.indexOf(a.run) > -1) reasons.push("it is built for " + w.run[a.run] + " running");
     if (a.gait) {
       if (a.gait === "inward" && shoe.support === "stability") reasons.push("its stability support helps a " + w.gait[a.gait]);
-      if (a.gait !== "inward" && shoe.support === "neutral") reasons.push("its neutral support suits a " + w.gait[a.gait]);
+      // "Not sure" still scores neutral shoes, but we don't claim a stride the shopper never gave us.
+      if ((a.gait === "neutral" || a.gait === "outward") && shoe.support === "neutral") reasons.push("its neutral support suits a " + w.gait[a.gait]);
     }
     if (a.cushion && a.cushion === shoe.cushion) reasons.push("it has the " + w.cushion[a.cushion] + " cushioning you prefer");
     if (a.toe && shoe.toe.indexOf(a.toe) > -1) reasons.push("it comes with a " + w.toe[a.toe] + " toe box");
+    if (a.color && shoe.color === a.color) reasons.push("it comes in " + w.color[a.color]);
     var text;
     if (!reasons.length) {
       text = "This is the closest match to your answers. A fitting will show how it feels on your foot.";
@@ -201,19 +253,32 @@
     } else {
       text = "We chose this shoe because " + reasons.slice(0, -1).join(", ") + " and " + reasons[reasons.length - 1] + ".";
     }
-    if (a.color) text += " Shown in " + w.color[a.color] + ".";
     return text;
   }
 
-  function fillCardMain(container, shoe, color) {
+  // Cards link to the fitting page through the shoe name; its link stretches over
+  // the whole card, so the heart can be a separate button on top of it.
+  function fillCardMain(container, shoe, options) {
+    options = options || {};
     var img = el("img", "card-image");
-    img.src = shoeImage(shoe, color);
+    img.src = shoeImage(shoe);
     img.alt = "Drawing of the " + shoe.brand + " " + shoe.name + " running shoe";
     img.width = 200;
     img.height = 200;
     container.appendChild(img);
     container.appendChild(el("p", "card-brand", shoe.brand));
-    container.appendChild(el("h3", "card-title", shoe.name));
+    var title = el("h3", "card-title");
+    var link = el("a", "card-link", shoe.name);
+    link.href = "fitting.html?shoe=" + encodeURIComponent(shoe.id);
+    title.appendChild(link);
+    if (options.heartInTitle) {
+      var row = el("div", "card-title-row");
+      row.appendChild(title);
+      row.appendChild(makeHeart(shoe, options.onToggle));
+      container.appendChild(row);
+    } else {
+      container.appendChild(title);
+    }
     container.appendChild(el("p", "card-price", "$" + shoe.price.toFixed(2)));
     container.appendChild(el("p", "card-specs", specs(shoe)));
   }
@@ -229,21 +294,14 @@
       answers[key] = params.get(key) || "";
       if (answers[key]) hasAnswers = true;
     });
-    // Ignore a color from an old or edited link, since it has no drawing.
+    // Ignore a color from an old or edited link that is not one of the six.
     if (!DATA.words.color[answers.color]) answers.color = "";
 
     var ranked = DATA.shoes.map(function (shoe, i) {
       return { shoe: shoe, score: scoreShoe(shoe, answers), order: i };
     }).sort(function (a, b) { return b.score - a.score || a.order - b.order; });
 
-    // Spikes are only recommended to track runners, and throwing shoes never
-    // are, because the questionnaire is about running. Both can still be
-    // found in the listing below.
-    function canRecommend(shoe) {
-      if (shoe.shape === "throw") return false;
-      return shoe.shape !== "track" || answers.run === "track";
-    }
-    var top = ranked.filter(function (r) { return canRecommend(r.shoe); }).slice(0, 3).map(function (r) { return r.shoe; });
+    var top = ranked.slice(0, 3).map(function (r) { return r.shoe; });
     var rest = ranked.map(function (r) { return r.shoe; }).filter(function (shoe) { return top.indexOf(shoe) === -1; });
 
     if (!hasAnswers) {
@@ -252,27 +310,51 @@
       retake.textContent = "Take the questionnaire";
     }
 
+    // Recommended shoes are saved automatically the first time these results
+    // are shown, so removing one with its heart sticks until the answers change.
+    var firstVisit = true;
+    try {
+      firstVisit = window.sessionStorage.getItem("gs-autosaved") !== window.location.search;
+      window.sessionStorage.setItem("gs-autosaved", window.location.search);
+    } catch (e) { /* session storage blocked: save every time */ }
+    if (firstVisit) {
+      var current = getSaved();
+      var added = top.map(function (s) { return s.id; }).filter(function (id) { return current.indexOf(id) === -1; });
+      setSaved(added.concat(current));
+    }
+
     top.forEach(function (shoe) {
-      var card = el("a", "recommendation-card");
-      card.href = "fitting.html?shoe=" + encodeURIComponent(shoe.id);
+      var card = el("div", "recommendation-card");
       var main = el("div", "card-main");
-      fillCardMain(main, shoe, answers.color);
+      fillCardMain(main, shoe);
       card.appendChild(main);
       var why = hasAnswers ? whyChosen(shoe, answers) : "A customer favorite. Take the questionnaire and we will explain which shoes suit you and why.";
       var whyColumn = el("div", "card-why");
-      whyColumn.appendChild(el("p", "card-why-text", why));
+      whyColumn.appendChild(makeHeart(shoe));
+      whyColumn.appendChild(el("p", "card-why-text", why + " This shoe has been automatically added to your saved items."));
       card.appendChild(whyColumn);
       recHost.appendChild(card);
     });
 
-    /* Listing + filters */
+    var query = (params.get("q") || "").trim().toLowerCase();
+    // A search looks through every shoe, including the top three.
+    var pool = query ? DATA.shoes.filter(function (shoe) {
+      return (shoe.brand + " " + shoe.name).toLowerCase().indexOf(query) > -1;
+    }) : rest;
+    if (query) document.querySelector("[data-also-like]").textContent = "Search results for “" + params.get("q").trim() + "”";
+
+    initListing(function () { return pool; }, { query: query });
+  }
+
+  /* Listing and filters, shared by the results and saved items pages ------- */
+  function initListing(getPool, opts) {
     var grid = document.querySelector("[data-listing]");
     var empty = document.querySelector("[data-listing-empty]");
     var status = document.querySelector("[data-filter-status]");
-    var title = document.querySelector("[data-also-like]");
+    var savedEmpty = document.querySelector("[data-saved-empty]");
     var groupHost = document.querySelector("[data-filter-groups]");
     var clearLink = document.querySelector("[data-clear-all]");
-    var query = (params.get("q") || "").trim().toLowerCase();
+    var query = opts.query || "";
 
     // Selected options per group. A link can preselect them, like ?price=low.
     var chosen = {};
@@ -282,13 +364,6 @@
         return wanted.indexOf(id) > -1;
       });
     });
-
-    // A search looks through every shoe, including the top three.
-    var pool = query ? DATA.shoes.filter(function (shoe) {
-      return (shoe.brand + " " + shoe.name).toLowerCase().indexOf(query) > -1;
-    }) : rest;
-
-    if (query) title.textContent = "Search results for “" + params.get("q").trim() + "”";
 
     // Options in one group widen the results; separate groups narrow them.
     function matches(shoe, skipKey) {
@@ -300,6 +375,7 @@
 
     function renderGrid() {
       grid.textContent = "";
+      var pool = getPool();
       var shoes = pool.filter(function (s) { return matches(s); });
       var activeCount = 0;
       DATA.filters.forEach(function (group) {
@@ -314,13 +390,14 @@
         });
       });
       shoes.forEach(function (shoe) {
-        var card = el("a", "listing-card");
-        card.href = "fitting.html?shoe=" + encodeURIComponent(shoe.id);
-        fillCardMain(card, shoe);
+        var card = el("div", "listing-card");
+        fillCardMain(card, shoe, { heartInTitle: true, onToggle: opts.onToggle });
         grid.appendChild(card);
       });
       grid.hidden = !shoes.length;
-      empty.hidden = !!shoes.length;
+      // On the saved items page, nothing saved at all gets its own message.
+      if (savedEmpty) savedEmpty.hidden = pool.length > 0;
+      empty.hidden = !!shoes.length || (!!savedEmpty && !pool.length);
       status.textContent = shoes.length + (shoes.length === 1 ? " shoe" : " shoes") + " shown" +
         (activeCount ? ", " + activeCount + (activeCount === 1 ? " filter" : " filters") + " on" : "");
       clearLink.hidden = !activeCount;
@@ -371,7 +448,7 @@
 
     function clearFilters() {
       // A search with no matches clears by returning to the full results page.
-      if (query && !pool.length) {
+      if (query && !getPool().length) {
         window.location.href = "results.html" + answersQuery();
         return;
       }
@@ -382,6 +459,26 @@
     document.querySelector("[data-clear-filters]").addEventListener("click", clearFilters);
 
     renderGrid();
+    return renderGrid;
+  }
+
+  /* Saved items page ----------------------------------------------------- */
+  function initSaved() {
+    if (!document.querySelector("[data-saved-page]")) return;
+    var render;
+    // Unsaving a shoe takes it off this page, then focus moves to the next heart.
+    function onToggle(shoe, nowSaved, button) {
+      if (nowSaved) return;
+      var hearts = Array.prototype.slice.call(document.querySelectorAll("[data-listing] .heart-btn"));
+      var index = hearts.indexOf(button);
+      render();
+      var left = document.querySelectorAll("[data-listing] .heart-btn");
+      if (left.length) left[Math.min(index, left.length - 1)].focus();
+      else document.querySelector("[data-saved-title]").focus();
+    }
+    render = initListing(function () {
+      return getSaved().map(findShoe).filter(function (shoe) { return !!shoe; });
+    }, { onToggle: onToggle });
   }
 
   /* Booking page --------------------------------------------------------- */
@@ -393,6 +490,22 @@
   function isBooked(y, m, d) {
     var info = monthInfo(y, m);
     return !info || info.booked.indexOf(d) > -1;
+  }
+  // Days before today can't be booked.
+  function isPast(y, m, d) { return new Date(y, m, d) < DATA.today; }
+  function isUnavailable(y, m, d) { return isPast(y, m, d) || isBooked(y, m, d); }
+  // The wireframe's example appointment (the 29th) if it is still ahead, else the next open day.
+  function defaultDate() {
+    var first = DATA.months[0];
+    if (!isUnavailable(first.year, first.month, 29)) return { y: first.year, m: first.month, d: 29 };
+    for (var i = 0; i < DATA.months.length; i++) {
+      var info = DATA.months[i];
+      var total = new Date(info.year, info.month + 1, 0).getDate();
+      for (var d = 1; d <= total; d++) {
+        if (!isUnavailable(info.year, info.month, d)) return { y: info.year, m: info.month, d: d };
+      }
+    }
+    return null;
   }
   // Slots that are already taken on a given day (sample availability).
   function timeTaken(day, time) {
@@ -413,16 +526,19 @@
     var form = document.querySelector("[data-booking]");
     if (!form) return;
 
-    var view = { y: 2026, m: 9 };
+    var view = { y: DATA.months[0].year, m: DATA.months[0].month };
     var selected = parseDate(params.get("date"));
     var time = DATA.times.indexOf(params.get("time")) > -1 ? params.get("time") : "";
     if (selected) {
       view = { y: selected.y, m: selected.m };
-      if (isBooked(selected.y, selected.m, selected.d)) selected = null;
+      if (isUnavailable(selected.y, selected.m, selected.d)) selected = null;
     } else if (!params.get("date")) {
       // Opens on the wireframe's example appointment.
-      selected = { y: 2026, m: 9, d: 29 };
-      time = time || "2:00pm";
+      selected = defaultDate();
+      if (selected) {
+        view = { y: selected.y, m: selected.m };
+        time = time || "2:00pm";
+      }
     }
 
     var shoe = findShoe(params.get("shoe"));
@@ -455,15 +571,18 @@
       days.textContent = "";
       var firstDay = new Date(view.y, view.m, 1).getDay();
       var total = new Date(view.y, view.m + 1, 0).getDate();
+      // Most months fit five rows; the calendar grows taller when a month needs a sixth.
+      days.parentElement.classList.toggle("is-six-rows", Math.ceil((firstDay + total) / 7) > 5);
       for (var blank = 0; blank < firstDay; blank++) days.appendChild(el("span"));
       for (var d = 1; d <= total; d++) {
         var square = el("button", "calendar-square", String(d));
         square.type = "button";
         var isSelected = selected && selected.y === view.y && selected.m === view.m && selected.d === d;
         square.setAttribute("aria-pressed", String(!!isSelected));
-        var booked = isBooked(view.y, view.m, d);
-        square.disabled = booked;
-        square.setAttribute("aria-label", MONTH_NAMES[view.m] + " " + d + (booked ? ", fully booked" : ""));
+        var past = isPast(view.y, view.m, d);
+        var unavailable = past || isBooked(view.y, view.m, d);
+        square.disabled = unavailable;
+        square.setAttribute("aria-label", MONTH_NAMES[view.m] + " " + d + (past ? ", date has passed" : unavailable ? ", fully booked" : ""));
         square.dataset.day = d;
         days.appendChild(square);
       }
@@ -514,10 +633,10 @@
         shown++;
       }
       for (var d = start; d <= total && shown < 5; d++) {
-        if (!isBooked(view.y, view.m, d)) add(d);
+        if (!isUnavailable(view.y, view.m, d)) add(d);
       }
       for (var e = start - 1; e >= 1 && shown < 5; e--) {
-        if (!isBooked(view.y, view.m, e)) add(e);
+        if (!isUnavailable(view.y, view.m, e)) add(e);
       }
     }
 
@@ -661,6 +780,7 @@
   initInputs();
   initQuestion();
   initResults();
+  initSaved();
   initBooking();
   initConfirmation();
 })();

@@ -5,6 +5,7 @@
 
 /* Fonts: every file lives in assets/fonts, nothing loads from the web. */
 @font-face { font-family: "Font Awesome 6 Free"; src: url("../fonts/fa-solid-900.woff2") format("woff2"); font-weight: 900; font-style: normal; font-display: block; }
+@font-face { font-family: "Font Awesome 6 Free"; src: url("../fonts/fa-regular-400.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: block; }
 
 :root {
   /* Primitive colors */
@@ -54,6 +55,7 @@
   --spacing-35: 35px;
   --spacing-40: 40px;
   --spacing-section: var(--spacing-40);
+  --inset-none: var(--spacing-0);
   --inset-xs: var(--spacing-5);
   --inset-sm: var(--spacing-10);
   --inset-md: var(--spacing-15);
@@ -92,6 +94,8 @@
   --top-height: calc(var(--header-height) + var(--nav-height));
   --question-top: 119px;
   --question-gap: 51px;
+  --question-tip-before: 11px; /* one blank line between the question and its tip */
+  --question-tip-after: 28px;  /* Figma's question text box is one line tall, so the tip hangs below it */
   --results-top: 71px;
   --results-head-bottom: 14px;
   --shop-top: 61.5px;
@@ -112,6 +116,7 @@
   --listing-column-gap: 11px;
   --filter-inset: 105px;
   --image-size: 200px;
+  --saved-top: 48px;
   --listing-width: 297px;
   --listing-height: 390px;
   --listing-image-height: 230px;
@@ -205,12 +210,15 @@ a { color: inherit; text-decoration: none; }
 .fa-arrow-up::before { content: "\f062"; }
 .fa-bag-shopping::before { content: "\f290"; }
 .fa-circle::before { content: "\f111"; }
+.fa-circle-question::before { content: "\f059"; }
 .fa-cloud::before { content: "\f0c2"; }
 .fa-compress::before { content: "\f066"; }
 .fa-expand::before { content: "\f065"; }
 .fa-feather::before { content: "\f52d"; }
 .fa-feather-pointed::before { content: "\f56b"; }
 .fa-flag-checkered::before { content: "\f11e"; }
+.fa-grip-lines::before { content: "\f7a4"; }
+.fa-heart::before { content: "\f004"; }
 .fa-location-dot::before { content: "\f3c5"; }
 .fa-magnifying-glass::before { content: "\f002"; }
 .fa-mountain-sun::before { content: "\e52f"; }
@@ -399,7 +407,7 @@ a { color: inherit; text-decoration: none; }
   border-radius: 50%;
   transition: background-color var(--transition);
 }
-.nav-icon:hover, .nav-icon[aria-expanded="true"] { background: var(--background-tertiary); }
+.nav-icon:hover, .nav-icon[aria-expanded="true"], .nav-icon[aria-current="page"] { background: var(--background-tertiary); }
 
 /* Mega menu */
 .mega-menu {
@@ -495,6 +503,12 @@ main:focus { outline: none; }
 .question form { display: contents; }
 .question fieldset { display: contents; }
 .question legend { display: block; float: none; width: 100%; font: var(--type-subheading); color: var(--text-primary); }
+.question-tip {
+  max-width: 100%;
+  margin: calc(var(--question-tip-before) - var(--question-gap)) 0 calc(var(--question-tip-after) - var(--question-gap));
+  font: var(--type-copy);
+  color: var(--text-primary);
+}
 .question-actions { display: flex; flex-direction: column; align-items: center; gap: var(--gap-lg); }
 
 /* Progress bar */
@@ -533,6 +547,7 @@ main:focus { outline: none; }
   justify-content: center;
   width: 100%;
   height: 100%;
+  padding: var(--inset-lg);
   background: var(--background-light);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-selection);
@@ -563,6 +578,11 @@ main:focus { outline: none; }
   outline: 1px solid var(--focus-ring);
   outline-offset: 3px;
 }
+.selection-desc {
+  padding: var(--inset-none);
+  font: var(--type-copy);
+  color: var(--label-secondary);
+}
 /* Shoe color swatches are product data, so they use the shoe colors. */
 .swatch-red { color: var(--shoe-red); }
 .swatch-yellow { color: var(--shoe-yellow); }
@@ -576,8 +596,10 @@ main:focus { outline: none; }
   display: flex;
   flex-direction: column;
   gap: var(--gap-md);
-  padding: var(--results-top) var(--page-margin) var(--results-head-bottom);
-  text-align: center;
+  /* The three cards are 1280px wide and centered, so on a screen wider than 1440px
+     the heading lines up with the first card's edge instead of the page margin. */
+  padding: var(--results-top) max(var(--page-margin), calc((100% - 1280px) / 2)) var(--results-head-bottom);
+  text-align: left;
 }
 .results-head h1 { height: 42px; font: var(--type-display); }
 .results-head p { font: var(--type-heading); }
@@ -591,6 +613,7 @@ main:focus { outline: none; }
 
 /* Recommendation card */
 .recommendation-card {
+  position: relative;
   display: flex;
   flex: 0 1 var(--recommendation-width);
   min-width: 0;
@@ -615,9 +638,33 @@ main:focus { outline: none; }
   flex: 0 0 var(--image-size);
   width: var(--image-size);
   height: var(--image-size);
-  background: var(--background-primary);
+  background: var(--background-light);
 }
-.card-title { font: var(--type-heading); color: var(--text-primary); white-space: nowrap; }
+.card-title { min-width: 0; font: var(--type-heading); color: var(--text-primary); white-space: nowrap; }
+.card-title-row { display: flex; align-items: center; justify-content: space-between; gap: var(--gap-md); min-height: var(--spacing-40); }
+/* The shoe name is the link; it stretches over the whole card so the heart can sit on top. */
+.card-link { color: inherit; text-decoration: none; }
+.card-link::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius-card); }
+.card-link:focus-visible { outline: none; }
+.card-link:focus-visible::after { outline: 1px solid var(--focus-ring); outline-offset: 3px; }
+
+/* Heart: saves a shoe to the Saved Items page. Outline = not saved, solid = saved. */
+.heart-btn {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 43px;
+  height: var(--spacing-40);
+  padding: 0;
+  font-size: 20px;
+  color: var(--background-dark);
+  border-radius: var(--radius-button);
+}
+.heart-btn .icon { font-weight: 400; }
+.heart-btn[aria-pressed="true"] .icon { font-weight: 900; }
 .card-price { font: var(--type-label); letter-spacing: var(--tracking-label); color: var(--text-primary); }
 .card-brand { font: var(--type-copy); color: var(--text-secondary); }
 .card-specs { min-height: var(--card-specs-height); font: var(--type-copy); color: var(--text-secondary); }
@@ -625,13 +672,15 @@ main:focus { outline: none; }
   flex: 0 1 var(--why-column-width);
   min-width: 0;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  padding: 60px var(--inset-md);
+  gap: var(--gap-md);
+  padding: var(--inset-sm) var(--inset-md);
 }
+.card-why .heart-btn { align-self: flex-end; }
 .card-why-text {
-  flex: 0 1 var(--why-text-width);
-  min-width: 0;
+  flex: 0 0 auto;
+  width: var(--why-text-width);
   height: var(--why-text-height);
   font: var(--type-copy);
   color: var(--text-secondary);
@@ -706,6 +755,7 @@ main:focus { outline: none; }
 
 /* Listing card */
 .listing-card {
+  position: relative;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -725,8 +775,16 @@ main:focus { outline: none; }
   flex: 0 0 var(--listing-image-height);
   width: 100%;
   height: var(--listing-image-height);
-  object-fit: contain;
+  /* The drawings fill a square, so filling the whole rectangle never shows a gap. */
+  object-fit: cover;
 }
+
+/* Saved items ------------------------------------------------------------ */
+.saved-head { padding: var(--spacing-40) var(--filter-inset); }
+.saved-head h1 { height: 42px; font: var(--type-display); color: var(--text-primary); }
+.saved-head h1:focus { outline: none; }
+[data-saved-page] .listing-area { padding-top: var(--saved-top); }
+.listing-empty .type-copy { max-width: 360px; }
 
 /* Booking --------------------------------------------------------------- */
 .booking {
@@ -887,6 +945,13 @@ main:focus { outline: none; }
   grid-template-columns: repeat(7, minmax(0, 1fr));
   grid-template-rows: repeat(5, minmax(0, 1fr));
   gap: var(--gap-lg);
+}
+
+/* A sixth row adds one square height (54.4px) and one gap (15px). */
+.calendar.is-six-rows { height: 539.4px; }
+.calendar.is-six-rows .calendar-days {
+  flex-basis: 401.4px;
+  grid-template-rows: repeat(6, minmax(0, 1fr));
 }
 
 /* Calendar square */
