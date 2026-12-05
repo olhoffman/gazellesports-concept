@@ -86,6 +86,7 @@
   }
 
   function specs(shoe) {
+    if (shoe.description) return shoe.description;
     if (shoe.specs) return shoe.specs;
     var support = shoe.support === "stability" ? "Stability" : "Neutral";
     var cushion = DATA.words.cushion[shoe.cushion];
@@ -228,7 +229,7 @@
       score += Math.max(0, 3 - distance);
     }
     if (a.toe && shoe.toe.indexOf(a.toe) > -1) score += 2;
-    // A drawing's color is fixed, so color only favors shoes drawn in that color.
+    // A shoe's color is fixed, so color only favors shoes that come in that color.
     if (a.color && shoe.color === a.color) score += 2;
     return score;
   }
@@ -262,7 +263,7 @@
     options = options || {};
     var img = el("img", "card-image");
     img.src = shoeImage(shoe);
-    img.alt = "Drawing of the " + shoe.brand + " " + shoe.name + " running shoe";
+    img.alt = "Side view of the " + shoe.brand + " " + shoe.name + " running shoe";
     img.width = 200;
     img.height = 200;
     container.appendChild(img);
