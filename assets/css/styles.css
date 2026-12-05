@@ -120,7 +120,8 @@
   --listing-height: 390px; /* a minimum: the card grows with its text */
   --listing-image-height: 230px;
   --stroke-hairline: 0.5px;
-  --stroke-hover: 2.5px;
+  --stroke-hover: 1px; /* Figma: Selection Square, Hover */
+  --stroke-selected: 2.5px;
   --button-height: 31px;
   --button-min-width: 81px;
   --transition: 150ms ease;
@@ -577,7 +578,7 @@ main:focus { outline: none; }
 }
 .selection-square input:checked + .selection-face {
   background: var(--background-tertiary);
-  box-shadow: var(--shadow-selection), inset 0 0 0 var(--stroke-hover) var(--stroke-secondary);
+  box-shadow: var(--shadow-selection), inset 0 0 0 var(--stroke-selected) var(--stroke-secondary);
 }
 .selection-square input:focus-visible + .selection-face {
   outline: 1px solid var(--focus-ring);
@@ -809,6 +810,8 @@ main:focus { outline: none; }
 .booking-titles { position: relative; display: flex; flex-direction: column; gap: 9px; }
 .booking-titles h1 { height: 42px; font: var(--type-display); }
 .booking-titles p { max-width: 465px; height: 42px; font: var(--type-heading); }
+/* The demo notice is Subheading 1 (Arial Bold 10), not Section Heading. */
+.booking-titles .booking-demo { height: auto; font: var(--type-subheading); color: var(--text-primary); }
 .booking-shoe { position: absolute; top: calc(100% + 10px); left: 0; font: var(--type-subheading); color: var(--text-primary); }
 
 .booking-form {

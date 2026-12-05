@@ -129,7 +129,7 @@
       <div class="booking-titles">
         <h1>Get the Perfect Fit</h1>
         <p>Book a fitting appointment with one of our expert associates at a store near you.</p>
-        <p><strong>Demo only:</strong> this prototype collects no personal information and sends nothing anywhere.</p>
+        <p class="booking-demo"><strong>Demo only:</strong> this prototype collects no personal information and sends nothing anywhere.</p>
         <span class="booking-shoe" data-booking-shoe hidden></span>
       </div>
       <form class="booking-form" data-booking novalidate>
@@ -139,6 +139,21 @@
         </div>
         <div></div>
         <div class="time-group" role="group" aria-label="Appointment time" data-times></div>
+        <label class="field field-half">
+          <span class="field-label">FIRST NAME</span>
+          <input class="input-field" id="first-name" type="text" autocomplete="off" data-label="first name" required>
+          <span class="field-error" id="first-name-error" hidden></span>
+        </label>
+        <label class="field field-half">
+          <span class="field-label">LAST NAME</span>
+          <input class="input-field" id="last-name" type="text" autocomplete="off" data-label="last name" required>
+          <span class="field-error" id="last-name-error" hidden></span>
+        </label>
+        <label class="field field-full">
+          <span class="field-label">EMAIL ADDRESS</span>
+          <input class="input-field" id="email" type="email" autocomplete="off" data-label="email address" required>
+          <span class="field-error" id="email-error" hidden></span>
+        </label>
         <div class="booking-submit">
           <button type="submit" class="btn-primary btn-block">Book Appointment (demo)</button>
         </div>
