@@ -121,7 +121,7 @@
   --listing-image-height: 230px;
   --stroke-hairline: 0.5px;
   --stroke-hover: 1px; /* Figma: Selection Square, Hover */
-  --stroke-selected: 2.5px;
+  --stroke-selected: var(--stroke-hover);
   --button-height: 31px;
   --button-min-width: 81px;
   --transition: 150ms ease;
