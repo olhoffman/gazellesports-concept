@@ -1365,3 +1365,58 @@ main:focus { outline: none; }
 @media (min-width: 768px) { .screen { display: none; } }
 .screen .btn-primary:disabled:not(.btn-time) { background: var(--background-tertiary); color: var(--text-secondary); }
 .date-field { border: 1px solid var(--stroke-secondary); }
+
+/* Navigation bar: a very light shadow on every screen size */
+.nav-bar { box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08); }
+
+/* Tablet and mobile header bar: notice, then Our Stores, 10px apart, at least 15px above and below */
+@media (max-width: 1199px) {
+  :root { --header-height: 75px; }
+  .header-bar { flex-direction: column; justify-content: center; gap: 10px; padding-top: 0; padding-bottom: 0; }
+  .header-spacer { display: none; }
+  .header-messages { flex: none; width: 100%; height: auto; }
+  .header-message { position: static; opacity: 1; visibility: visible; justify-content: center; text-align: center; }
+  .header-message:not(.is-active) { display: none; }
+  .header-stores { flex: none; justify-content: center; height: 20px; }
+
+  /* Booking calendar opens as a pop-up from the date button */
+  .calendar-backdrop { position: fixed; inset: 0; z-index: 40; background: rgba(0, 0, 0, 0.4); }
+  .booking .calendar {
+    display: none;
+    position: fixed;
+    z-index: 41;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: min(505px, calc(100vw - 30px));
+    min-width: 0;
+    height: auto;
+    max-height: calc(100vh - 30px);
+    overflow-y: auto;
+    padding: var(--inset-lg);
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
+  }
+  .booking .calendar.is-open { display: flex; }
+  .booking .calendar.is-six-rows { height: auto; }
+  .booking .calendar-head { flex: none; height: auto; }
+  .booking .calendar-week { height: auto; column-gap: var(--gap-sm); }
+  .booking .calendar-days, .booking .calendar.is-six-rows .calendar-days {
+    flex: none;
+    grid-template-rows: none;
+    grid-auto-rows: auto;
+    gap: var(--gap-sm);
+  }
+  /* Squares stay square at any width */
+  .booking .calendar-square { aspect-ratio: 1 / 1; min-height: 0; padding: 0; }
+  .calendar-close { display: flex; width: 100%; height: 45px; margin-top: var(--gap-md); justify-content: center; }
+  .booking #date-menu { display: none !important; }
+}
+@media (max-width: 767px) {
+  .booking .calendar { padding: 10px; }
+  .booking .calendar-week, .booking .calendar-days { column-gap: 4px; }
+  .booking .calendar-days { gap: 4px; }
+}
+@media (min-width: 1200px) { .calendar-close, .calendar-backdrop { display: none; } }
+
+.calendar-close { display: none; }
+@media (max-width: 1199px) { .calendar-close { display: flex; } }

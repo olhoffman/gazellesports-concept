@@ -565,6 +565,36 @@
     var submit = form.querySelector("[type=submit]");
     var fields = form.querySelectorAll(".input-field");
 
+    // Below 1200px the calendar is a pop-up opened from the date button.
+    var calendarEl = document.querySelector(".booking .calendar");
+    var compact = window.matchMedia("(max-width: 1199px)");
+    var backdrop = el("div", "calendar-backdrop");
+    backdrop.hidden = true;
+    document.body.appendChild(backdrop);
+    function openCalendar() {
+      calendarEl.classList.add("is-open");
+      calendarEl.setAttribute("role", "dialog");
+      calendarEl.setAttribute("aria-modal", "true");
+      backdrop.hidden = false;
+      document.body.style.overflow = "hidden";
+      dateToggle.setAttribute("aria-expanded", "true");
+      var first = days.querySelector('[aria-pressed="true"]') || days.querySelector(".calendar-square:not(:disabled)");
+      if (first) first.focus();
+    }
+    function closeCalendar(refocus) {
+      if (!calendarEl.classList.contains("is-open")) return;
+      calendarEl.classList.remove("is-open");
+      calendarEl.removeAttribute("role");
+      calendarEl.removeAttribute("aria-modal");
+      backdrop.hidden = true;
+      document.body.style.overflow = "";
+      dateToggle.setAttribute("aria-expanded", "false");
+      if (refocus) dateToggle.focus();
+    }
+    backdrop.addEventListener("click", function () { closeCalendar(true); });
+    calendarEl.querySelector("[data-calendar-close]").addEventListener("click", function () { closeCalendar(true); });
+    compact.addEventListener("change", function () { closeCalendar(false); });
+
     function closeMenus() {
       monthMenu.hidden = true;
       dateMenu.hidden = true;
@@ -682,6 +712,7 @@
       if (!square || square.disabled) return;
       var day = +square.dataset.day;
       pick(day);
+      if (compact.matches) { closeCalendar(true); return; }
       var again = days.querySelector('[data-day="' + day + '"]');
       if (again) again.focus();
     });
@@ -695,6 +726,11 @@
     });
     dateToggle.addEventListener("click", function (event) {
       event.stopPropagation();
+      if (compact.matches) {
+        closeMenus();
+        if (calendarEl.classList.contains("is-open")) closeCalendar(true); else openCalendar();
+        return;
+      }
       var willOpen = dateMenu.hidden;
       closeMenus();
       dateMenu.hidden = !willOpen;
@@ -705,6 +741,7 @@
     });
     document.addEventListener("keydown", function (event) {
       if (event.key !== "Escape") return;
+      if (calendarEl.classList.contains("is-open") && monthMenu.hidden) { closeCalendar(true); return; }
       if (!monthMenu.hidden) monthToggle.focus();
       if (!dateMenu.hidden) dateToggle.focus();
       closeMenus();
@@ -1104,6 +1141,45 @@
     render();
   }
 
+  /* ---- No single-word last lines (orphans/widows) in any text ---- */
+  var TIE_SELECTOR = "p, li, h1, h2, h3, h4, legend, .card-why-text, .card-title, .type-subheading, .type-heading, .field-error";
+  function tieElement(node) {
+    var walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+    var last = null;
+    while (walker.nextNode()) { if (walker.currentNode.nodeValue.trim()) last = walker.currentNode; }
+    if (!last) return;
+    var text = last.nodeValue;
+    var match = /(\S+)(\s+)(\S+)(\s*)$/.exec(text);
+    if (!match || match[2] === "\u00A0") return;
+    if (match[1].length + match[3].length > 26) return;
+    var before = text.slice(0, match.index);
+    // The first of the two words must also be a word, not a bare symbol
+    if (!/\w/.test(match[1])) return;
+    last.nodeValue = before + match[1] + "\u00A0" + match[3] + match[4];
+  }
+  function tieAll(root) {
+    if (root.nodeType !== 1) return;
+    if (root.matches && root.matches(TIE_SELECTOR)) tieElement(root);
+    root.querySelectorAll(TIE_SELECTOR).forEach(tieElement);
+  }
+  function initRunts() {
+    tieAll(document.body);
+    var queued = false;
+    new MutationObserver(function (records) {
+      var roots = [];
+      records.forEach(function (r) {
+        if (r.type === "characterData") { if (r.target.parentElement) roots.push(r.target.parentElement.closest(TIE_SELECTOR) || r.target.parentElement); }
+        else r.addedNodes.forEach(function (n) { roots.push(n.nodeType === 1 ? n : n.parentElement); });
+      });
+      if (queued || !roots.length) return;
+      queued = true;
+      window.requestAnimationFrame(function () {
+        queued = false;
+        roots.forEach(function (r) { if (r && document.body.contains(r)) { tieAll(r); var c = r.closest && r.closest(TIE_SELECTOR); if (c) tieElement(c); } });
+      });
+    }).observe(document.body, { childList: true, subtree: true, characterData: true });
+  }
+
   initHeader();
   initMenus();
   initMobileNav();
@@ -1114,4 +1190,5 @@
   initSaved();
   initBooking();
   initConfirmation();
+  initRunts();
 })();
