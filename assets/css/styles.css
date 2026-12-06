@@ -1,3 +1,11 @@
+@font-face {
+  font-family: "Archivo Black";
+  src: url("../fonts/ArchivoBlack-Regular.ttf") format("truetype");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* ==========================================================================
    Gazelle Sports: styles built from DESIGN.md and the Figma design system.
    Components use the semantic tokens below, never a raw color or size.
@@ -74,7 +82,7 @@
   /* Type */
   --font-family: Arial, Helvetica, "Liberation Sans", sans-serif;
   --font-icon: "Font Awesome 6 Free";
-  --type-display: 900 30px/normal "Arial Black", var(--font-family); /* Figma: Page_Title 1 */
+  --type-display: 900 30px/normal "Arial Black", "Archivo Black", var(--font-family); /* Figma: Page_Title 1 */
   --type-heading: 700 20px/normal var(--font-family);
   --type-subheading: 700 10px/normal var(--font-family);
   --type-navlabel: 700 15px/normal var(--font-family);
@@ -318,7 +326,7 @@ a { color: inherit; text-decoration: none; }
   /* Only as wide as its words, so the gaps on either side of the nav sections match. */
   width: auto;
   height: var(--spacing-40);
-  font: 900 15px/1.1 "Arial Black", var(--font-family);
+  font: 900 15px/1.1 "Arial Black", "Archivo Black", var(--font-family);
   letter-spacing: 0.04em;
   text-transform: uppercase;
   white-space: nowrap;
@@ -1188,7 +1196,7 @@ main:focus { outline: none; }
     --question-gap: 30px;
     --button-height: 45px;
     --button-min-width: 0px;
-    --type-display: 900 25px/normal "Arial Black", var(--font-family);
+    --type-display: 900 25px/normal "Arial Black", "Archivo Black", var(--font-family);
     --type-heading-lg: 700 25px/normal var(--font-family);
     --type-heading-sm: 700 15px/normal var(--font-family);
     --type-subheading-lg: 700 15px/normal var(--font-family);
@@ -1427,16 +1435,4 @@ main:focus { outline: none; }
   .results-head, .saved-head, .confirmation-head { text-align: center; }
   .booking-titles h1 { text-align: center; }
   .screen h1 { text-align: center; }
-}
-
-/* Phones and tablets without Arial Black installed show Arial Bold, so thicken it to match */
-html.no-arial-black .type-display,
-html.no-arial-black .results-head h1,
-html.no-arial-black .saved-head h1,
-html.no-arial-black .booking-titles h1,
-html.no-arial-black .confirmation-head h1,
-html.no-arial-black .screen h1,
-html.no-arial-black .nav-logo-text {
-  -webkit-text-stroke: 0.05em currentColor;
-  letter-spacing: 0.02em;
 }

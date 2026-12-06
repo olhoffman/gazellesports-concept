@@ -1180,19 +1180,6 @@
     }).observe(document.body, { childList: true, subtree: true, characterData: true });
   }
 
-  /* ---- Detect Arial Black: phones usually don't have it ---- */
-  function initFontCheck() {
-    try {
-      var ctx = document.createElement("canvas").getContext("2d");
-      function width(font) { ctx.font = font; return ctx.measureText("Wmgqi Recommendations").width; }
-      var black = width('900 40px "Arial Black", monospace');
-      var plain = width("900 40px monospace");
-      var bold = width("900 40px Arial, Helvetica, sans-serif");
-      if (black === plain || black === bold) document.documentElement.classList.add("no-arial-black");
-    } catch (e) { /* leave as is */ }
-  }
-
-  initFontCheck();
   initHeader();
   initMenus();
   initMobileNav();

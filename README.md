@@ -19,4 +19,4 @@ Open `index.html` in a browser. No build step or server is needed.
 ## Credits
 
 - Icons: [Font Awesome Free](https://fontawesome.com/license/free) (see `assets/fonts/FONT-AWESOME-LICENSE.txt`).
-- Type: the visitor's own system Arial/Helvetica/Liberation Sans. No font files are bundled except the icon font.
+- Type: the visitor's own system Arial/Helvetica/Liberation Sans. Titles use Arial Black where installed, otherwise [Archivo Black](https://github.com/Omnibus-Type/ArchivoBlack) (SIL Open Font License, see `assets/fonts/ARCHIVO-BLACK-LICENSE.txt`). No other font files are bundled except the icon font.
