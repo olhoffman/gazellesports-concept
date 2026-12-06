@@ -1429,48 +1429,6 @@ main:focus { outline: none; }
   .screen h1 { text-align: center; }
 }
 
-/* Question-mark button on selection squares opens a short description */
-.selection-square.has-info .selection-face { padding-bottom: 40px; }
-.info-btn {
-  position: absolute;
-  z-index: 2;
-  left: 50%;
-  bottom: var(--spacing-5);
-  transform: translateX(-50%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  font-size: 20px;
-  color: var(--label-secondary);
-  border-radius: 50%;
-}
-.info-btn:hover { color: var(--text-quaternary); }
-.info-btn:focus-visible { outline: 1px solid var(--focus-ring); outline-offset: 1px; }
-.info-backdrop { position: fixed; inset: 0; z-index: 40; background: rgba(0, 0, 0, 0.4); }
-.info-dialog {
-  position: fixed;
-  z-index: 41;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  display: flex;
-  flex-direction: column;
-  gap: var(--gap-lg);
-  width: min(360px, calc(100vw - 30px));
-  padding: var(--inset-xl);
-  background: var(--background-light);
-  border: var(--stroke-hairline) solid var(--stroke-secondary);
-  border-radius: var(--radius-card);
-  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
-  text-align: left;
-}
-.info-dialog h2 { font: var(--type-heading); color: var(--text-primary); }
-.info-dialog p { font: var(--type-copy-lg, var(--type-copy)); color: var(--label-secondary); }
-.info-dialog .btn-secondary { width: 100%; height: 45px; justify-content: center; border: 1px solid var(--stroke-secondary); }
-@media (max-width: 767px) { .info-btn { width: 45px; height: 45px; bottom: 0; } .selection-square.has-info .selection-face { padding-bottom: 45px; } }
-
 /* Phones and tablets without Arial Black installed show Arial Bold, so thicken it to match */
 html.no-arial-black .type-display,
 html.no-arial-black .results-head h1,

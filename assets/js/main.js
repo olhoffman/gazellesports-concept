@@ -1142,7 +1142,7 @@
   }
 
   /* ---- No single-word last lines (orphans/widows) in any text ---- */
-  var TIE_SELECTOR = "p, li, h1, h2, h3, h4, legend, .card-why-text, .card-title, .type-subheading, .type-heading, .field-error";
+  var TIE_SELECTOR = "p, li, h1, h2, h3, h4, legend, .card-why-text, .card-title, .type-subheading, .type-heading, .field-error, .selection-desc";
   function tieElement(node) {
     var walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
     var last = null;
@@ -1192,41 +1192,7 @@
     } catch (e) { /* leave as is */ }
   }
 
-  /* ---- Question-mark buttons open a short description ---- */
-  function initInfo() {
-    document.querySelectorAll(".info-btn").forEach(function (button) {
-      button.addEventListener("click", function () {
-        var backdrop = el("div", "info-backdrop");
-        var dialog = el("div", "info-dialog");
-        dialog.setAttribute("role", "dialog");
-        dialog.setAttribute("aria-modal", "true");
-        var title = el("h2", "", button.dataset.infoTitle);
-        title.id = "info-title";
-        dialog.setAttribute("aria-labelledby", "info-title");
-        var close = el("button", "btn-secondary", "Close");
-        close.type = "button";
-        dialog.appendChild(title);
-        dialog.appendChild(el("p", "", button.dataset.info));
-        dialog.appendChild(close);
-        function shut() {
-          backdrop.remove();
-          dialog.remove();
-          document.removeEventListener("keydown", onKey);
-          button.focus();
-        }
-        function onKey(event) { if (event.key === "Escape") shut(); }
-        backdrop.addEventListener("click", shut);
-        close.addEventListener("click", shut);
-        document.addEventListener("keydown", onKey);
-        document.body.appendChild(backdrop);
-        document.body.appendChild(dialog);
-        close.focus();
-      });
-    });
-  }
-
   initFontCheck();
-  initInfo();
   initHeader();
   initMenus();
   initMobileNav();
