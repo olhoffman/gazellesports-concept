@@ -1180,6 +1180,32 @@
     }).observe(document.body, { childList: true, subtree: true, characterData: true });
   }
 
+  /* ---- Swipe hint between the first two recommendation cards (tablet and mobile) ---- */
+  function initSwipeHint() {
+    var row = document.querySelector("[data-recommendations]");
+    if (!row) return;
+    var cards = row.querySelectorAll(".recommendation-card");
+    if (cards.length < 2) return;
+    var hint = el("span", "swipe-hint");
+    hint.setAttribute("aria-hidden", "true");
+    var icon = el("i", "icon fa-angle-right");
+    hint.appendChild(icon);
+    row.appendChild(hint);
+    function place() {
+      var a = cards[0], b = cards[1];
+      var gapMiddle = (a.offsetLeft + a.offsetWidth + b.offsetLeft) / 2;
+      hint.style.left = gapMiddle + "px";
+      hint.style.top = (a.offsetTop + Math.min(a.offsetHeight, 300) / 2) + "px";
+      hint.classList.toggle("is-unneeded", row.scrollWidth <= row.clientWidth + 1);
+    }
+    place();
+    window.addEventListener("resize", place);
+    window.addEventListener("load", place);
+    row.addEventListener("scroll", function () {
+      if (row.scrollLeft > 4) hint.classList.add("is-gone");
+    }, { passive: true });
+  }
+
   initHeader();
   initMenus();
   initMobileNav();
@@ -1187,6 +1213,7 @@
   initInputs();
   initQuestion();
   initResults();
+  initSwipeHint();
   initSaved();
   initBooking();
   initConfirmation();

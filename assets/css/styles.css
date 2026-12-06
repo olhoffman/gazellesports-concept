@@ -1436,3 +1436,29 @@ main:focus { outline: none; }
   .booking-titles h1 { text-align: center; }
   .screen h1 { text-align: center; }
 }
+
+/* Swipe hint: a small arrow in the gap between the first two recommendation cards */
+.recommendations { position: relative; }
+.swipe-hint {
+  position: absolute;
+  z-index: 2;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin: -14px 0 0 -14px;
+  font-size: 15px;
+  color: var(--label-secondary);
+  background: var(--background-light);
+  border-radius: 50%;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+  pointer-events: none;
+  transition: opacity 300ms ease;
+}
+@media (max-width: 1199px) { .swipe-hint { display: flex; } }
+.swipe-hint.is-gone, .swipe-hint.is-unneeded { opacity: 0; visibility: hidden; }
+@media (prefers-reduced-motion: no-preference) {
+  .swipe-hint:not(.is-gone) .icon { animation: swipe-nudge 1.6s ease-in-out infinite; }
+}
+@keyframes swipe-nudge { 0%, 100% { transform: translateX(-1px); } 50% { transform: translateX(2px); } }
