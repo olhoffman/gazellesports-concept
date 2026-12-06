@@ -1180,6 +1180,53 @@
     }).observe(document.body, { childList: true, subtree: true, characterData: true });
   }
 
+  /* ---- Detect Arial Black: phones usually don't have it ---- */
+  function initFontCheck() {
+    try {
+      var ctx = document.createElement("canvas").getContext("2d");
+      function width(font) { ctx.font = font; return ctx.measureText("Wmgqi Recommendations").width; }
+      var black = width('900 40px "Arial Black", monospace');
+      var plain = width("900 40px monospace");
+      var bold = width("900 40px Arial, Helvetica, sans-serif");
+      if (black === plain || black === bold) document.documentElement.classList.add("no-arial-black");
+    } catch (e) { /* leave as is */ }
+  }
+
+  /* ---- Question-mark buttons open a short description ---- */
+  function initInfo() {
+    document.querySelectorAll(".info-btn").forEach(function (button) {
+      button.addEventListener("click", function () {
+        var backdrop = el("div", "info-backdrop");
+        var dialog = el("div", "info-dialog");
+        dialog.setAttribute("role", "dialog");
+        dialog.setAttribute("aria-modal", "true");
+        var title = el("h2", "", button.dataset.infoTitle);
+        title.id = "info-title";
+        dialog.setAttribute("aria-labelledby", "info-title");
+        var close = el("button", "btn-secondary", "Close");
+        close.type = "button";
+        dialog.appendChild(title);
+        dialog.appendChild(el("p", "", button.dataset.info));
+        dialog.appendChild(close);
+        function shut() {
+          backdrop.remove();
+          dialog.remove();
+          document.removeEventListener("keydown", onKey);
+          button.focus();
+        }
+        function onKey(event) { if (event.key === "Escape") shut(); }
+        backdrop.addEventListener("click", shut);
+        close.addEventListener("click", shut);
+        document.addEventListener("keydown", onKey);
+        document.body.appendChild(backdrop);
+        document.body.appendChild(dialog);
+        close.focus();
+      });
+    });
+  }
+
+  initFontCheck();
+  initInfo();
   initHeader();
   initMenus();
   initMobileNav();
