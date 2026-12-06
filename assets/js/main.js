@@ -1192,8 +1192,16 @@
     hint.appendChild(icon);
     row.appendChild(hint);
     function place() {
+      // Tablet: between the second and third cards, if that gap is on screen. Otherwise between the first and second.
+      var tablet = window.matchMedia("(min-width: 768px) and (max-width: 1199px)").matches;
       var a = cards[0], b = cards[1];
-      var gapMiddle = (a.offsetLeft + a.offsetWidth + b.offsetLeft) / 2;
+      function middle(x, y) { return (x.offsetLeft + x.offsetWidth + y.offsetLeft) / 2; }
+      var gapMiddle = middle(a, b);
+      if (tablet && cards.length > 2 && middle(b, cards[2]) <= row.clientWidth - 24) {
+        a = b;
+        b = cards[2];
+        gapMiddle = middle(a, b);
+      }
       hint.style.left = gapMiddle + "px";
       hint.style.top = (a.offsetTop + Math.min(a.offsetHeight, 300) / 2) + "px";
       hint.classList.toggle("is-unneeded", row.scrollWidth <= row.clientWidth + 1);
