@@ -1,4 +1,12 @@
 @font-face {
+  font-family: "Source Serif 4";
+  src: url("../fonts/SourceSerif4-Variable.ttf") format("truetype");
+  font-weight: 200 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
   font-family: "Montserrat";
   src: url("../fonts/Montserrat-Variable.ttf") format("truetype");
   font-weight: 100 900;
@@ -333,13 +341,11 @@ a { color: inherit; text-decoration: none; }
 .nav-logo-text {
   display: flex;
   align-items: center;
-  column-gap: 0.35em;
+  column-gap: 0.25em;
   /* Only as wide as its words, so the gaps on either side of the nav sections match. */
   width: auto;
   height: var(--spacing-40);
-  font: 700 18px/1.1 var(--font-family);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font: 700 21px/1.1 "Source Serif 4", Georgia, serif;
   white-space: nowrap;
   color: var(--text-primary);
   text-decoration: none;
