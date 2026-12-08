@@ -92,7 +92,7 @@
   --font-icon: "Font Awesome 6 Free";
   --type-display: 800 30px/normal var(--font-family); /* Figma: Page_Title 1 */
   --type-heading: 700 20px/normal var(--font-family);
-  --type-subheading: 700 13px/normal var(--font-family);
+  --type-subheading: 600 13px/normal var(--font-family);
   --type-navlabel: 600 14px/normal "Montserrat", var(--font-family);
   --type-label: 400 10px/normal var(--font-family);
   --type-copy: 400 12px/normal var(--font-family);
@@ -264,7 +264,7 @@ a { color: inherit; text-decoration: none; }
   transition: height var(--transition);
 }
 .is-scrolled .header-bar { height: var(--spacing-0); }
-.header-spacer { flex: 0 0 84px; }
+.header-spacer { flex: 0 0 104px; }
 .header-messages {
   position: relative;
   flex: 1;
@@ -278,7 +278,7 @@ a { color: inherit; text-decoration: none; }
   align-items: center;
   justify-content: center;
   gap: 0.28em;
-  font: var(--type-copy);
+  font: var(--type-subheading);
   color: var(--text-tertiary);
   opacity: 0;
   visibility: hidden;
@@ -293,11 +293,11 @@ a { color: inherit; text-decoration: none; }
 .header-message a:hover { text-decoration: none; }
 .header-bar :focus-visible { outline-color: var(--label-primary); outline-offset: 1px; }
 .header-stores {
-  flex: 0 0 84px;
+  flex: 0 0 104px;
   display: flex;
   align-items: center;
   gap: var(--gap-md);
-  font: var(--type-copy);
+  font: var(--type-subheading);
   color: var(--text-tertiary);
   white-space: nowrap;
   border-radius: var(--radius-5);
@@ -1247,7 +1247,7 @@ main:focus { outline: none; }
   .header-bar { flex-direction: column; justify-content: center; gap: 0; }
   .header-spacer { display: none; }
   .header-messages { flex: none; width: 100%; height: auto; }
-  .header-message { position: static; opacity: 1; visibility: visible; font: var(--type-copy); text-align: center; }
+  .header-message { position: static; opacity: 1; visibility: visible; font: var(--type-subheading); text-align: center; }
   .header-message:not(.is-active) { display: none; }
   .header-stores { flex: none; justify-content: center; gap: var(--gap-sm); height: 20px; }
 
