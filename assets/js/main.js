@@ -908,7 +908,7 @@
 
   /* ---- The appointment the visitor just booked (kept only in this tab's session) ---- */
   var APPT_KEY = "gs-appointment";
-  var STORE = { name: "Gazelle Sports Grand Rapids", address: "123 Division Ave S, Grand Rapids, MI" };
+  var STORE = { name: "Sample Store Riverside", address: "10 Placeholder Avenue, Sampleville" };
   var RESCHEDULE_TIMES = ["1:30pm", "2:30pm", "3:00pm", "3:30pm", "4:00pm", "4:30pm"];
 
   function todayIso() { var t = DATA.today; return isoDate(t.getFullYear(), t.getMonth(), t.getDate()); }
@@ -1240,7 +1240,7 @@
     { name: "Sample Store Riverside", address: "10 Placeholder Avenue, Sampleville" },
     { name: "Sample Store Hilltop", address: "250 Demo Road, Exampleton" }
   ];
-  var SHIP_TO = "Rowan Sample, 123 Example Lane, Sampleville, MI 00000";
+  var SHIP_TO = "Sample User, 123 Example Lane, Sampleville, MI 00000";
   function currentOrder() {
     var cart = readSession("gs-cart");
     var shoe = cart && findShoe(cart.shoe);
@@ -1515,6 +1515,145 @@
     }
   }
 
+  /* Demo account: an invented person. Saved shoes, quiz answers, the booked
+     fitting and a demo checkout order come from this browser if there are any;
+     otherwise sample values are shown. ----------------------------------- */
+  function initAccount() {
+    var page = document.querySelector("[data-account]");
+    if (!page) return;
+    var host = page.querySelector("[data-cards]");
+
+    function facts(box, rows) {
+      var list = el("dl", "checkout-totals account-facts");
+      rows.forEach(function (row) {
+        var line = el("div");
+        line.appendChild(el("dt", "", row[0]));
+        line.appendChild(el("dd", "", row[1]));
+        list.appendChild(line);
+      });
+      box.appendChild(list);
+    }
+    function shoeTiles(box, shoes) {
+      var row = el("ul", "account-shoes");
+      shoes.forEach(function (shoe) {
+        var item = el("li");
+        var link = linkBtn("account-shoe", "", "product.html?shoe=" + encodeURIComponent(shoe.id));
+        var img = el("img");
+        img.src = shoeImage(shoe);
+        img.alt = "";
+        link.appendChild(img);
+        link.appendChild(el("span", "type-subheading", shoe.brand + " " + shoe.name));
+        link.appendChild(el("span", "type-copy", money(shoe.price)));
+        item.appendChild(link);
+        row.appendChild(item);
+      });
+      var wrap = el("div", "account-swipe");
+      var hint = el("span", "swipe-hint");
+      hint.setAttribute("aria-hidden", "true");
+      hint.appendChild(el("i", "icon fa-angle-right"));
+      wrap.appendChild(row);
+      wrap.appendChild(hint);
+      box.appendChild(wrap);
+      // Shown only while the row has more to scroll to, until the first swipe.
+      function check() {
+        var img = row.querySelector("img");
+        if (img) hint.style.top = (img.offsetHeight / 2) + "px";
+        hint.classList.toggle("is-unneeded", row.scrollWidth <= row.clientWidth + 1);
+      }
+      if (window.ResizeObserver) new ResizeObserver(check).observe(row);
+      window.addEventListener("load", check);
+      row.addEventListener("scroll", function () {
+        if (row.scrollLeft > 4) hint.classList.add("is-gone");
+      }, { passive: true });
+    }
+
+    var appt = getAppt();
+    var fitting = card(host, "Upcoming Fitting");
+    fitting.appendChild(apptCard(appt, appt.date === todayIso() ? "TODAY" : "UPCOMING"));
+    fitting.appendChild(linkBtn("btn-primary", "Reschedule", "reschedule.html"));
+    fitting.appendChild(linkBtn("btn-secondary account-phone", "Details and directions", "fitting-details.html"));
+
+    var saved = getSaved().map(findShoe);
+    var savedBox = card(host, "Saved Shoes");
+    if (!saved.length) savedBox.appendChild(el("p", "type-copy", "Nothing saved yet, so here are some sample picks."));
+    shoeTiles(savedBox, saved.length ? saved.slice(0, 6) : DATA.shoes.slice(0, 3));
+    savedBox.appendChild(linkBtn("btn-secondary", "See all saved shoes", "saved.html"));
+
+    var results = card(host, "Fitting Results");
+    results.appendChild(el("p", "type-copy", "Notes from your sample fitter"));
+    facts(results, [["Size", "8"], ["Width", "Standard"], ["Arch", "Medium"], ["Stride", "Neutral"]]);
+    results.appendChild(el("p", "type-copy", "A neutral shoe with balanced cushioning should feel comfortable. Leave a thumb’s width at the toe."));
+    var query = "";
+    try { query = window.sessionStorage.getItem("gs-autosaved") || ""; } catch (e) { /* storage blocked: use the sample */ }
+    var sample = !query;
+    if (sample) query = "?run=road&gait=neutral&cushion=balanced&toe=standard";
+    var given = new URLSearchParams(query);
+    var answers = {};
+    ANSWER_KEYS.forEach(function (key) { answers[key] = given.get(key) || ""; });
+    var matches = DATA.shoes.map(function (shoe, i) { return { shoe: shoe, score: scoreShoe(shoe, answers), order: i }; })
+      .sort(function (a, b) { return b.score - a.score || a.order - b.order; })
+      .slice(0, 3).map(function (r) { return r.shoe; });
+    results.appendChild(el("h3", "type-subheading", sample ? "Sample questionnaire matches" : "Your questionnaire matches"));
+    shoeTiles(results, matches);
+    results.appendChild(linkBtn("btn-secondary", "See why these match", "results.html" + query));
+    results.appendChild(linkBtn("btn-secondary", "Retake the questionnaire", "questionnaire-1.html"));
+
+    var orders = card(host, "Past Orders");
+    var list = [
+      { number: "DEMO-00317", shoe: "cloudrest-max", status: "Delivered September 14" },
+      { number: "DEMO-00209", shoe: DATA.shoes[1].id, status: "Picked up April 2" }
+    ];
+    var placed = readSession("gs-order");
+    if (placed) list.unshift({ number: "DEMO-00482", shoe: currentOrder().shoe.id, status: "Processing", total: placed.total });
+    list.forEach(function (order) {
+      var shoe = findShoe(order.shoe);
+      var row = el("div", "checkout-item");
+      var img = el("img");
+      img.src = shoeImage(shoe);
+      img.alt = "";
+      var text = el("div", "account-order");
+      text.appendChild(el("p", "type-subheading", shoe.brand + " " + shoe.name));
+      text.appendChild(el("p", "type-copy", order.number + " · " + order.status));
+      text.appendChild(el("p", "type-copy", money(order.total || shoe.price * 1.06)));
+      var again = linkBtn("btn-secondary", "Buy again", "product.html?shoe=" + encodeURIComponent(shoe.id));
+      again.setAttribute("aria-label", "Buy " + shoe.brand + " " + shoe.name + " again");
+      text.appendChild(again);
+      row.appendChild(img);
+      row.appendChild(text);
+      orders.appendChild(row);
+    });
+
+    var profile = card(host, "Profile");
+    facts(profile, [
+      ["Name", "Sample User"],
+      ["Email", "user@example.com"],
+      ["Address", "123 Example Lane, Sampleville, MI 00000"],
+      ["Home store", PICKUP[0].name],
+      ["Shoe size", "8, standard width"],
+      ["Payment", "Demo saved card ending 0000"]
+    ]);
+    // The demo collects nothing, so editing only explains itself.
+    var note = el("p", "demo-note", "");
+    note.setAttribute("role", "status");
+    var edit = el("button", "btn-secondary", "Edit profile");
+    edit.type = "button";
+    edit.addEventListener("click", function () { note.textContent = "Demo only: profile details can’t be changed."; });
+    profile.appendChild(edit);
+    profile.appendChild(note);
+
+    // DOM order is the phone order; CSS puts the last column on the right.
+    function column(boxes, name) {
+      var wrap = el("div", "checkout-column " + name);
+      boxes.forEach(function (box) { wrap.appendChild(box); });
+      host.appendChild(wrap);
+    }
+    column([profile, results], "account-left");
+    savedBox.classList.add("account-saved");
+    host.appendChild(savedBox);
+    column([fitting, orders], "account-right");
+  }
+
+  initAccount();
   initProduct();
   initCheckout();
   initHeader();

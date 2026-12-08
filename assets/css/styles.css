@@ -1600,3 +1600,39 @@ main:focus { outline: none; }
   .browse-hero p { font: var(--type-copy-lg); line-height: 1.15; }
   .browse-hero .btn-primary { width: 100%; }
 }
+
+/* Demo account: one column on phones, two on wider screens ----------------- */
+.account { padding: var(--spacing-40) var(--content-margin) var(--spacing-section); color: var(--text-primary); }
+.account .checkout-head { margin-bottom: var(--gap-xl); }
+.account-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap-lg) var(--gap-xl); }
+.account-cards > * { min-width: 0; }
+/* Both top columns share a row, and the last card in each fills any difference. */
+.account-right { grid-column: 2; grid-row: 1; }
+.account-saved { grid-column: 1 / -1; }
+/* At full width the six shoes share the row; narrower screens still swipe. */
+.account-saved .account-shoes li { flex: 1 0 120px; }
+.account-left > :last-child, .account-right > :last-child { flex: 1; }
+.account .btn-primary, .account .btn-secondary { min-height: 45px; justify-content: center; }
+.account .btn-secondary { border: 1px solid var(--stroke-secondary); }
+.account-phone { display: none; }
+.account-shoes { display: flex; gap: var(--gap-lg); overflow-x: auto; margin: 0; padding: 0 0 var(--gap-md); list-style: none; scroll-snap-type: x proximity; }
+.account-shoes li { flex: 0 0 120px; scroll-snap-align: start; }
+.account-shoe { display: flex; flex-direction: column; gap: var(--gap-md); color: inherit; text-decoration: none; }
+.account-shoe img { width: 100%; aspect-ratio: 1; object-fit: contain; }
+.account-facts > div:last-child { font: inherit; }
+.account-facts dd { text-align: right; }
+.account-order { display: flex; flex-direction: column; align-items: flex-start; gap: var(--spacing-5); }
+@media (max-width: 767px) {
+  .account { padding-top: 30px; padding-inline: var(--page-margin); }
+  .account-cards { grid-template-columns: minmax(0, 1fr); }
+  .account-right { grid-column: 1; grid-row: auto; }
+  .account-saved { grid-column: 1; }
+  .account-saved .account-shoes li { flex-grow: 0; }
+  .account-phone { display: flex; }
+}
+.account .appt-time { font: var(--type-display); }
+.account .demo-note:empty { display: none; }
+.account-swipe { position: relative; min-width: 0; }
+.account-swipe .swipe-hint { display: flex; left: calc(100% - 4px); }
+.account .checkout-card > h2 { font: 700 15px/normal var(--font-family); } /* Figma: Subheading 2 / Section_Heading 3 */
+.account .checkout-item + .checkout-item { padding-top: var(--gap-lg); border-top: 1px solid var(--stroke-secondary); margin-top: var(--spacing-5); }
