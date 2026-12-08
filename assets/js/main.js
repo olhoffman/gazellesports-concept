@@ -311,10 +311,18 @@
     var top = ranked.slice(0, 3).map(function (r) { return r.shoe; });
     var rest = ranked.map(function (r) { return r.shoe; }).filter(function (shoe) { return top.indexOf(shoe) === -1; });
 
+    // Without answers this is the browse page: a prompt to take the
+    // questionnaire, then every shoe. Nothing is recommended or auto-saved.
+    var query = (params.get("q") || "").trim().toLowerCase();
     if (!hasAnswers) {
-      document.querySelector("[data-results-sub]").textContent = "Answer a few questions to make these yours";
-      var retake = document.querySelector("[data-retake]");
-      retake.textContent = "Take the questionnaire";
+      document.title = "Browse Shoes | Gazelle Sports";
+      [".results-head", "[data-recommendations]", ".results-links"].forEach(function (selector) {
+        document.querySelector(selector).remove();
+      });
+      document.querySelector("[data-browse-hero]").hidden = !!query;
+      document.querySelector("[data-also-like]").textContent = "All shoes";
+      showListing(DATA.shoes, query);
+      return;
     }
 
     // Recommended shoes are saved automatically the first time these results
@@ -335,7 +343,7 @@
       var main = el("div", "card-main");
       fillCardMain(main, shoe);
       card.appendChild(main);
-      var why = hasAnswers ? whyChosen(shoe, answers) : "A customer favorite. Take the questionnaire and we will explain which shoes suit you and why.";
+      var why = whyChosen(shoe, answers);
       var whyColumn = el("div", "card-why");
       whyColumn.appendChild(makeHeart(shoe));
       whyColumn.appendChild(el("p", "card-why-text", noRunt(why + " This shoe has been automatically added to your saved items.")));
@@ -343,11 +351,14 @@
       recHost.appendChild(card);
     });
 
-    var query = (params.get("q") || "").trim().toLowerCase();
-    // A search looks through every shoe, including the top three.
+    showListing(rest, query);
+  }
+
+  // The grid under the results: a search looks through every shoe.
+  function showListing(shoes, query) {
     var pool = query ? DATA.shoes.filter(function (shoe) {
       return (shoe.brand + " " + shoe.name).toLowerCase().indexOf(query) > -1;
-    }) : rest;
+    }) : shoes;
     if (query) document.querySelector("[data-also-like]").textContent = "Search results for “" + params.get("q").trim() + "”";
 
     initListing(function () { return pool; }, { query: query });
