@@ -1217,6 +1217,167 @@
     }, { passive: true });
   }
 
+  /* Demo checkout: every name, address, store and card here is invented, and
+     the choices stay in this browser tab. ------------------------------- */
+  function readSession(key) {
+    try { return JSON.parse(window.sessionStorage.getItem(key)); } catch (e) { return null; }
+  }
+  function writeSession(key, value) {
+    try { window.sessionStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* storage blocked: checkout shows the sample order */ }
+  }
+  var PICKUP = [
+    { name: "Sample Store Riverside", address: "10 Placeholder Avenue, Sampleville" },
+    { name: "Sample Store Hilltop", address: "250 Demo Road, Exampleton" }
+  ];
+  var SHIP_TO = "Rowan Sample, 123 Example Lane, Sampleville, MI 00000";
+  function currentOrder() {
+    var cart = readSession("gs-cart");
+    var shoe = cart && findShoe(cart.shoe);
+    if (shoe) return { shoe: shoe, size: cart.size, width: cart.width, sample: false };
+    return { shoe: findShoe("cloudrest-max"), size: "8", width: "standard", sample: true };
+  }
+  function money(n) { return "$" + n.toFixed(2); }
+  function card(host, title) {
+    var box = el("section", "checkout-card");
+    if (title) box.appendChild(el("h2", "type-subheading", title));
+    host.appendChild(box);
+    return box;
+  }
+  function orderLine(host, order) {
+    var box = card(host, order.sample ? "Sample order" : "Your order");
+    var row = el("div", "checkout-item");
+    var img = el("img");
+    img.src = shoeImage(order.shoe);
+    img.alt = "";
+    var text = el("div");
+    text.appendChild(el("p", "type-subheading", order.shoe.brand + " " + order.shoe.name));
+    text.appendChild(el("p", "type-copy", "Size " + order.size + ", " + order.width + " width"));
+    text.appendChild(el("p", "type-copy", money(order.shoe.price)));
+    row.appendChild(img);
+    row.appendChild(text);
+    box.appendChild(row);
+  }
+  function choices(host, labels, selected, onPick) {
+    var group = el("div", "checkout-choices");
+    labels.forEach(function (label, i) {
+      var b = el("button", "btn-secondary", label);
+      b.type = "button";
+      b.setAttribute("aria-pressed", String(i === selected));
+      b.addEventListener("click", function () {
+        Array.prototype.forEach.call(group.children, function (o) { o.setAttribute("aria-pressed", String(o === b)); });
+        onPick(i);
+      });
+      group.appendChild(b);
+    });
+    host.appendChild(group);
+    return group;
+  }
+
+  function initCheckout() {
+    var done = document.querySelector("[data-complete]");
+    if (done) { showComplete(done); return; }
+    var page = document.querySelector("[data-checkout]");
+    if (!page) return;
+    var main = page.querySelector("[data-main]");
+    var side = page.querySelector("[data-side]");
+    var order = currentOrder();
+    var state = { pickup: false, store: 0, promo: false };
+
+    orderLine(main, order);
+
+    var delivery = card(main, "Delivery");
+    var detail = el("div", "checkout-detail");
+    function paintDelivery() {
+      detail.textContent = "";
+      if (!state.pickup) {
+        detail.appendChild(el("p", "type-copy", SHIP_TO));
+        detail.appendChild(el("p", "type-copy", "Free standard shipping (sample)"));
+      } else {
+        choices(detail, PICKUP.map(function (s) { return s.name; }), state.store, function (i) { state.store = i; paintDelivery(); });
+        detail.appendChild(el("p", "type-copy", PICKUP[state.store].address));
+      }
+    }
+    choices(delivery, ["Ship to me", "Pick up in store"], 0, function (i) { state.pickup = i === 1; paintDelivery(); });
+    delivery.appendChild(detail);
+    paintDelivery();
+
+    var pay = card(main, "Payment");
+    var saved = el("div", "checkout-saved");
+    var icon = el("i", "icon fa-bag-shopping");
+    icon.setAttribute("aria-hidden", "true");
+    saved.appendChild(icon);
+    saved.appendChild(el("p", "type-copy", "Demo saved card ending 0000. Not a real card."));
+    pay.appendChild(saved);
+
+    var promo = card(main, "Promo code");
+    var apply = el("button", "btn-secondary", "Apply SAMPLE10");
+    apply.type = "button";
+    apply.setAttribute("aria-pressed", "false");
+    promo.appendChild(apply);
+
+    var summary = card(side, "Order total");
+    var rows = el("dl", "checkout-totals");
+    summary.appendChild(rows);
+    var bar = el("div", "checkout-bar");
+    var barTotal = el("p", "type-heading");
+    barTotal.setAttribute("role", "status");
+    var place = el("button", "btn-primary", "Place demo order");
+    place.type = "button";
+    function totals() {
+      var off = state.promo ? Math.round(order.shoe.price * 10) / 100 : 0;
+      var tax = Math.round((order.shoe.price - off) * 6) / 100;
+      return { off: off, tax: tax, total: order.shoe.price - off + tax };
+    }
+    function paintTotals() {
+      var t = totals();
+      rows.textContent = "";
+      [["Subtotal", money(order.shoe.price)], ["Promo", "-" + money(t.off)], ["Delivery", "Free"], ["Sample tax (6%)", money(t.tax)], ["Total", money(t.total)]].forEach(function (r) {
+        if (r[0] === "Promo" && !t.off) return;
+        var line = el("div");
+        line.appendChild(el("dt", "", r[0]));
+        line.appendChild(el("dd", "", r[1]));
+        rows.appendChild(line);
+      });
+      barTotal.textContent = money(t.total);
+    }
+    apply.addEventListener("click", function () {
+      state.promo = !state.promo;
+      apply.setAttribute("aria-pressed", String(state.promo));
+      apply.textContent = state.promo ? "SAMPLE10 applied: 10% off" : "Apply SAMPLE10";
+      paintTotals();
+    });
+    paintTotals();
+
+    card(side, "Returns").appendChild(el("p", "type-copy", "Sample policy: return unworn shoes within 30 days. This is placeholder text, not a real store policy."));
+    var fit = card(side, "Not sure about the fit?");
+    var book = el("a", "btn-secondary", "Book an in-store fitting");
+    book.href = "fitting.html?shoe=" + encodeURIComponent(order.shoe.id);
+    fit.appendChild(book);
+
+    place.addEventListener("click", function () {
+      writeSession("gs-order", { pickup: state.pickup, store: state.store, total: totals().total });
+      window.location.href = "checkout-complete.html";
+    });
+    bar.appendChild(barTotal);
+    bar.appendChild(place);
+    side.appendChild(bar);
+  }
+
+  function showComplete(page) {
+    var main = page.querySelector("[data-main]");
+    var order = currentOrder();
+    var placed = readSession("gs-order") || { pickup: false, store: 0, total: order.shoe.price * 1.06 };
+    var number = card(main, "Order DEMO-00482");
+    number.appendChild(el("p", "type-copy", placed.pickup
+      ? "Pick up at " + PICKUP[placed.store].name + ", " + PICKUP[placed.store].address + "."
+      : "Shipping to " + SHIP_TO + "."));
+    number.appendChild(el("p", "type-copy", "Total " + money(placed.total) + " on the demo card ending 0000."));
+    orderLine(main, order);
+    var next = el("a", "btn-primary", "Keep browsing shoes");
+    next.href = "results.html";
+    main.appendChild(next);
+  }
+
   /* Product page --------------------------------------------------------- */
   function initProduct() {
     var host = document.querySelector("[data-product]");
@@ -1293,12 +1454,18 @@
     info.appendChild(widthGroup);
 
     var actions = el("div", "product-actions");
-    // There is no checkout in this concept, so the button only says so.
+    // Carries the choice to the demo checkout, in this browser tab only.
     var add = el("button", "btn-primary", "Add to cart");
     add.type = "button";
     var note = el("p", "type-copy");
     note.setAttribute("role", "status");
-    add.addEventListener("click", function () { note.textContent = "Demo only: nothing was added, and there is no checkout."; });
+    add.addEventListener("click", function () {
+      var size = grid.querySelector('[aria-pressed="true"]');
+      if (!size) { note.textContent = "Choose a size first."; return; }
+      var width = widths.querySelector('[aria-pressed="true"]');
+      writeSession("gs-cart", { shoe: shoe.id, size: size.textContent, width: (width ? width.textContent : shoe.widths[0]).toLowerCase() });
+      window.location.href = "checkout.html";
+    });
     actions.appendChild(add);
     var save = el("button", "btn-secondary");
     save.type = "button";
@@ -1338,6 +1505,7 @@
   }
 
   initProduct();
+  initCheckout();
   initHeader();
   initMenus();
   initMobileNav();
