@@ -275,7 +275,8 @@
     container.appendChild(el("p", "card-brand", shoe.brand));
     var title = el("h3", "card-title");
     var link = el("a", "card-link", shoe.name);
-    link.href = "fitting.html?shoe=" + encodeURIComponent(shoe.id);
+    // Shoes with extra photos have a product page; the rest still go to booking.
+    link.href = (shoe.views ? "product.html" : "fitting.html") + "?shoe=" + encodeURIComponent(shoe.id);
     title.appendChild(link);
     if (options.heartInTitle) {
       var row = el("div", "card-title-row");
@@ -1216,6 +1217,127 @@
     }, { passive: true });
   }
 
+  /* Product page --------------------------------------------------------- */
+  function initProduct() {
+    var host = document.querySelector("[data-product]");
+    if (!host) return;
+    var shoe = findShoe(params.get("shoe"));
+    if (!shoe || !shoe.views) shoe = DATA.shoes.filter(function (s) { return s.views; })[0];
+    document.title = shoe.brand + " " + shoe.name + " | Gazelle Sports";
+
+    var photos = [{ src: shoeImage(shoe), label: "side view" }];
+    var labels = { pair: "pair, angled view", top: "view from above", detail: "close-up of the upper and sole" };
+    shoe.views.forEach(function (view) {
+      photos.push({ src: "assets/images/shoes/views/" + shoe.id + "-" + view + ".jpg", label: labels[view], cover: view === "detail" });
+    });
+
+    var stage = host.querySelector("[data-stage]");
+    var thumbs = host.querySelector("[data-thumbs]");
+    var current = 0;
+    function show(i) {
+      current = (i + photos.length) % photos.length;
+      stage.src = photos[current].src;
+      stage.alt = shoe.brand + " " + shoe.name + ", " + photos[current].label;
+      stage.classList.toggle("is-cover", !!photos[current].cover);
+      Array.prototype.forEach.call(thumbs.children, function (b, n) { b.setAttribute("aria-pressed", String(n === current)); });
+    }
+    photos.forEach(function (photo, i) {
+      var button = el("button", "product-thumb");
+      button.type = "button";
+      button.setAttribute("aria-label", "Show " + photo.label);
+      var img = el("img", photo.cover ? "is-cover" : "");
+      img.src = photo.src;
+      img.alt = "";
+      button.appendChild(img);
+      button.addEventListener("click", function () { show(i); });
+      thumbs.appendChild(button);
+    });
+    host.querySelector("[data-prev]").addEventListener("click", function () { show(current - 1); });
+    host.querySelector("[data-next]").addEventListener("click", function () { show(current + 1); });
+    show(0);
+
+    var info = host.querySelector("[data-info]");
+    info.appendChild(el("p", "card-brand", shoe.brand));
+    info.appendChild(el("h1", "product-title", shoe.name));
+    info.appendChild(el("p", "product-price", "$" + shoe.price.toFixed(2)));
+
+    // US sizes in half steps up to 13, then 14 and 15.
+    var sizeGroup = el("div", "product-group");
+    sizeGroup.appendChild(el("h2", "type-subheading", "Select size (US women\u2019s)"));
+    var grid = el("div", "product-sizes");
+    var sizes = [];
+    for (var n = shoe.sizes[0]; n <= shoe.sizes[1]; n += n < 13 ? 0.5 : 1) sizes.push(n);
+    function choose(group, button) {
+      Array.prototype.forEach.call(group.children, function (b) { b.setAttribute("aria-pressed", String(b === button)); });
+    }
+    function option(group, label) {
+      var b = el("button", "btn-secondary", label);
+      b.type = "button";
+      b.setAttribute("aria-pressed", "false");
+      b.addEventListener("click", function () { choose(group, b); });
+      group.appendChild(b);
+      return b;
+    }
+    sizes.forEach(function (size) { option(grid, String(size)); });
+    sizeGroup.appendChild(grid);
+    info.appendChild(sizeGroup);
+
+    var widthGroup = el("div", "product-group");
+    widthGroup.appendChild(el("h2", "type-subheading", "Width"));
+    var widths = el("div", "product-widths");
+    shoe.widths.forEach(function (w) {
+      var b = option(widths, w.charAt(0).toUpperCase() + w.slice(1));
+      if (w === "standard") b.setAttribute("aria-pressed", "true");
+    });
+    widthGroup.appendChild(widths);
+    info.appendChild(widthGroup);
+
+    var actions = el("div", "product-actions");
+    // There is no checkout in this concept, so the button only says so.
+    var add = el("button", "btn-primary", "Add to cart");
+    add.type = "button";
+    var note = el("p", "type-copy");
+    note.setAttribute("role", "status");
+    add.addEventListener("click", function () { note.textContent = "Demo only: nothing was added, and there is no checkout."; });
+    actions.appendChild(add);
+    var save = el("button", "btn-secondary");
+    save.type = "button";
+    function paintSave() {
+      var on = isSaved(shoe.id);
+      save.textContent = on ? "Saved " : "Save ";
+      var icon = el("i", "icon fa-heart" + (on ? " is-solid" : ""));
+      icon.setAttribute("aria-hidden", "true");
+      save.appendChild(icon);
+    }
+    save.addEventListener("click", function () { toggleSaved(shoe.id); paintSave(); });
+    paintSave();
+    actions.appendChild(save);
+    actions.appendChild(note);
+    info.appendChild(actions);
+
+    var about = el("div", "product-group");
+    about.appendChild(el("h2", "type-subheading", "About this shoe"));
+    about.appendChild(el("p", "type-copy", shoe.description));
+    var list = el("ul", "product-facts");
+    [
+      "Cushioning: " + DATA.words.cushion[shoe.cushion],
+      "Support: " + shoe.support,
+      "Toe box: " + shoe.toe.join(" or "),
+      "Best for: " + shoe.run.map(function (r) { return DATA.words.run[r]; }).join(", ") + " running"
+    ].forEach(function (fact) { list.appendChild(el("li", "", fact)); });
+    about.appendChild(list);
+    info.appendChild(about);
+
+    var stores = DATA.filters.filter(function (f) { return f.key === "store"; })[0];
+    if (stores) {
+      var where = el("div", "product-group");
+      where.appendChild(el("h2", "type-subheading", "In stock at"));
+      where.appendChild(el("p", "type-copy", stores.options.filter(function (o) { return shoe.stores.indexOf(o.id) > -1; }).map(function (o) { return o.label; }).join(", ")));
+      info.appendChild(where);
+    }
+  }
+
+  initProduct();
   initHeader();
   initMenus();
   initMobileNav();
