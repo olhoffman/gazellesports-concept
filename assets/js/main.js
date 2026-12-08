@@ -1144,6 +1144,8 @@
   /* ---- No single-word last lines (orphans/widows) in any text ---- */
   var TIE_SELECTOR = "p, li, h1, h2, h3, h4, legend, .card-why-text, .card-title, .type-subheading, .type-heading, .field-error, .selection-desc";
   function tieElement(node) {
+    // Shoe names must be able to wrap beside the heart in narrow cards
+    if (node.classList.contains("card-title")) return;
     var walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
     var last = null;
     while (walker.nextNode()) { if (walker.currentNode.nodeValue.trim()) last = walker.currentNode; }

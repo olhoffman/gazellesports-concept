@@ -96,7 +96,7 @@
   --type-navlabel: 600 14px/normal "Montserrat", var(--font-family);
   --type-label: 400 10px/normal var(--font-family);
   --type-copy: 400 12px/normal var(--font-family);
-  --tracking-navlabel: 1.4px;
+  --tracking-navlabel: 0px;
   --tracking-label: 2px;
   --type-filter: 400 15px/normal var(--font-family); /* Figma: Type/Label 2 */
   --tracking-filter: 3px;
@@ -333,10 +333,11 @@ a { color: inherit; text-decoration: none; }
 .nav-logo-text {
   display: flex;
   align-items: center;
+  column-gap: 0.35em;
   /* Only as wide as its words, so the gaps on either side of the nav sections match. */
   width: auto;
   height: var(--spacing-40);
-  font: 800 15px/1.1 var(--font-family);
+  font: 700 18px/1.1 var(--font-family);
   letter-spacing: 0.04em;
   text-transform: uppercase;
   white-space: nowrap;
@@ -811,6 +812,8 @@ main:focus { outline: none; }
   object-fit: cover;
 }
 
+.listing-card .card-title { white-space: normal; }
+
 /* Saved items ------------------------------------------------------------ */
 .saved-head { padding: var(--spacing-40) var(--filter-inset); }
 .saved-head h1 { height: 42px; font: var(--type-display); color: var(--text-primary); }
@@ -1079,6 +1082,20 @@ main:focus { outline: none; }
 .nav-menu-btn, .nav-search-toggle, .mobile-menu, .toolbar, .filter-bar, .only-mobile { display: none; }
 .filter-panel { display: contents; }
 :root { --content-margin: var(--page-margin); --toolbar-height: 0px; }
+
+/* Desktop: 120px at the left and right edges of the page. */
+@media (min-width: 1200px) {
+  :root { --page-margin: 120px; --filter-inset: 120px; }
+  .shop { grid-template-columns: calc(var(--filter-width) + 15px) minmax(0, 1fr); }
+  .listing-area { padding-right: var(--page-margin); }
+}
+@media (min-width: 1200px) and (max-width: 1359px) {
+  .nav-bar, .nav-icons { gap: var(--spacing-5); }
+  /* Narrower photo column, so the reason for the pick keeps a readable width. */
+  .recommendation-card { --recommendation-main-width: 175px; --image-size: 160px; }
+  /* Two listing cards a row, so shoe names stay clear of the heart. */
+  .listing-grid { grid-template-columns: repeat(2, minmax(0, var(--listing-width))); }
+}
 
 /* Tablet and mobile: the section labels move behind the menu button -------- */
 @media (max-width: 1199px) {
