@@ -19,4 +19,4 @@ Open `index.html` in a browser. No build step or server is needed.
 ## Credits
 
 - Icons: [Font Awesome Free](https://fontawesome.com/license/free) (see `assets/fonts/FONT-AWESOME-LICENSE.txt`).
-- Type: the visitor's own system Arial/Helvetica/Liberation Sans. Titles use Arial Black where installed, otherwise [Archivo Black](https://github.com/Omnibus-Type/ArchivoBlack) (SIL Open Font License, see `assets/fonts/ARCHIVO-BLACK-LICENSE.txt`). No other font files are bundled except the icon font.
+- Type: [Open Sans](https://github.com/googlefonts/opensans) (SIL Open Font License, see `assets/fonts/OPEN-SANS-LICENSE.txt`), bundled with the site. Navigation labels use [Montserrat](https://github.com/google/fonts/tree/main/ofl/montserrat) SemiBold (SIL Open Font License, see `assets/fonts/MONTSERRAT-LICENSE.txt`). The only other bundled font is the icon font.
