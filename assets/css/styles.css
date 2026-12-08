@@ -84,10 +84,10 @@
   --font-icon: "Font Awesome 6 Free";
   --type-display: 900 30px/normal "Arial Black", "Archivo Black", var(--font-family); /* Figma: Page_Title 1 */
   --type-heading: 700 20px/normal var(--font-family);
-  --type-subheading: 700 10px/normal var(--font-family);
+  --type-subheading: 700 13px/normal var(--font-family);
   --type-navlabel: 700 15px/normal var(--font-family);
   --type-label: 400 10px/normal var(--font-family);
-  --type-copy: 400 10px/normal var(--font-family);
+  --type-copy: 400 12px/normal var(--font-family);
   --tracking-navlabel: 1.5px;
   --tracking-label: 2px;
 
