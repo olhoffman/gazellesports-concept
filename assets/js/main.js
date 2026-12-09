@@ -320,7 +320,7 @@
         document.querySelector(selector).remove();
       });
       document.querySelector("[data-browse-hero]").hidden = !!query;
-      document.querySelector("[data-also-like]").textContent = "All shoes";
+      document.querySelector("[data-also-like]").textContent = "All Shoes";
       showListing(DATA.shoes, query);
       return;
     }

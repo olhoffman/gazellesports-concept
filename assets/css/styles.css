@@ -1632,3 +1632,7 @@ main:focus { outline: none; }
 .account-swipe .swipe-hint { display: flex; left: calc(100% - 4px); }
 .account .checkout-card > h2 { font: 700 15px/normal var(--font-family); } /* Figma: Subheading 2 / Section_Heading 3 */
 .account .checkout-item + .checkout-item { padding-top: var(--gap-lg); border-top: 1px solid var(--stroke-secondary); margin-top: var(--spacing-5); }
+/* Desktop: "Filter by" starts level with the first row of cards, below the heading. */
+@media (min-width: 1200px) {
+  .filters { padding-top: calc(var(--also-top) + var(--also-bottom) + 1.362 * 20px); }
+}
