@@ -1126,7 +1126,7 @@ main:focus { outline: none; }
     border-bottom: 1px solid var(--stroke-secondary);
   }
   .nav-bar.is-search-open .nav-search { display: block; }
-  .nav-search button { right: var(--page-margin); }
+  .nav-search button { top: calc(50% - var(--spacing-15)); right: var(--page-margin); }
 
   /* Menu drawer, built from the mega menus by main.js */
   .mobile-menu:not([hidden]) {

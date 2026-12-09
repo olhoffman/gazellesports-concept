@@ -1653,6 +1653,20 @@
     column([fitting, orders], "account-right");
   }
 
+  // Search on pages without forms: opens the browse page with the words typed.
+  function initPlainSearch() {
+    var box = document.querySelector("[data-search]");
+    if (!box) return;
+    var input = box.querySelector("input");
+    function go() {
+      var words = input.value.trim();
+      window.location.href = "results.html" + (words ? "?q=" + encodeURIComponent(words) : "");
+    }
+    box.querySelector("button").addEventListener("click", go);
+    input.addEventListener("keydown", function (event) { if (event.key === "Enter") go(); });
+  }
+
+  initPlainSearch();
   initAccount();
   initProduct();
   initCheckout();
